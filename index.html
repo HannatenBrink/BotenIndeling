@@ -1312,6 +1312,10 @@ $('#maak').onclick = () => {
   gekozen = -1;
   $('#vergelijk').innerHTML = '';
   renderUit();
+  // op een smal scherm (telefoon) staat de indeling onder de lijst: daarheen scrollen
+  if (window.innerWidth <= 800) {
+    document.querySelector('.bord').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 };
 
 function renderUit() {
