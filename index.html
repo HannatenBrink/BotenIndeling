@@ -850,10 +850,135 @@ function voorbeeld() {
   leden[15].voorkeur = 't:skiff';
   return { boten, leden, maxBeg: 1, nietSamen: [[leden[9].id, leden[10].id]], skiffAan: false, winter2x: true, voorbeeld: true };
 }
+// ---------- Controle van gegevens (bij inladen, importeren en opstarten) ----------
+const LIMIET = { tekst: 1000000, leden: 500, boten: 100, naam: 60, type: 20 };
+const NIVEAUS = ['nieuw', 'C', 'beg', 'erv'];
+const TEMPOS = ['', 'rustig', 'hard'];
+const MATERIALEN = ['C', 'glad'];
+const STUURTYPES = ['stuurman', 'boeg', 'voet', 'flex', 'geen'];
+const geldigeId = x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x);
+
+function tekstVeld(x, max, wat) {
+  if (x === undefined || x === null) return '';
+  if (typeof x !== 'string') throw new Error(wat + ' is geen tekst');
+  if (x.length > max) throw new Error(wat + ' is te lang');
+  return x;
+}
+function keuzeVeld(x, lijst, standaard, wat) {
+  if (x === undefined || x === null) return standaard;
+  if (!lijst.includes(x)) throw new Error('ongeldige waarde voor ' + wat);
+  return x;
+}
+function getalVeld(x, min, max, standaard, wat) {
+  if (x === undefined || x === null) return standaard;
+  if (!Number.isInteger(x) || x < min || x > max) throw new Error('ongeldig getal voor ' + wat);
+  return x;
+}
+function lijstVeld(x, max, wat) {
+  if (x === undefined || x === null) return [];
+  if (!Array.isArray(x)) throw new Error(wat + ' is geen lijst');
+  if (x.length > max) throw new Error(wat + ' is te lang');
+  return x;
+}
+
+// controleert de complete toestand en geeft een schone kopie terug (alleen bekende velden);
+// gooit een fout als er iets niet klopt, dan wordt er niets vervangen
+function controleer(T) {
+  if (!T || typeof T !== 'object') throw new Error('geen geldige gegevens');
+  normaliseer(T);
+  // boten
+  const botenIds = new Set();
+  const boten = lijstVeld(T.boten, LIMIET.boten, 'botenlijst').map(b => {
+    if (!b || typeof b !== 'object') throw new Error('ongeldige boot');
+    if (!geldigeId(b.id) || botenIds.has(b.id)) throw new Error('ongeldige of dubbele boot-id');
+    botenIds.add(b.id);
+    let gebruik = 'normaal';
+    if (b.gebruik === 'voorkeur') gebruik = 'voorkeur';
+    return {
+      id: b.id,
+      naam: tekstVeld(b.naam, LIMIET.naam, 'bootnaam'),
+      type: tekstVeld(b.type, LIMIET.type, 'boottype'),
+      mat: keuzeVeld(b.mat, MATERIALEN, 'C', 'materiaal'),
+      plaatsen: getalVeld(b.plaatsen, 1, 8, 4, 'aantal roeiers'),
+      sturen: keuzeVeld(b.sturen, STUURTYPES, 'stuurman', 'sturen'),
+      gebruik: gebruik,
+      gat: !!b.gat,
+      vandaag: b.vandaag !== false
+    };
+  });
+  // leden
+  const ledenIds = new Set();
+  const leden = lijstVeld(T.leden, LIMIET.leden, 'ledenlijst').map(l => {
+    if (!l || typeof l !== 'object') throw new Error('ongeldig lid');
+    if (!geldigeId(l.id) || ledenIds.has(l.id)) throw new Error('ongeldige of dubbele leden-id');
+    ledenIds.add(l.id);
+    // voorkeur: leeg, 'stuur', 't:<type>' of 'b:<bestaande boot>'
+    let voorkeur = tekstVeld(l.voorkeur, 40, 'voorkeur');
+    if (voorkeur.startsWith('b:')) {
+      if (!botenIds.has(voorkeur.slice(2))) voorkeur = ''; // boot bestaat niet (meer)
+    } else if (voorkeur.startsWith('t:')) {
+      tekstVeld(voorkeur.slice(2), LIMIET.type, 'voorkeurstype');
+    } else if (voorkeur !== '' && voorkeur !== 'stuur') {
+      throw new Error('ongeldige voorkeur');
+    }
+    const nietIn = lijstVeld(l.nietIn, 30, 'liever niet in').map(t => tekstVeld(t, LIMIET.type, 'boottype'));
+    return {
+      id: l.id,
+      naam: tekstVeld(l.naam, LIMIET.naam, 'naam'),
+      niveau: keuzeVeld(l.niveau, NIVEAUS, 'erv', 'niveau'),
+      tempo: keuzeVeld(l.tempo, TEMPOS, '', 'tempo'),
+      boegstuur: !!l.boegstuur,
+      voetstuur: !!l.voetstuur,
+      skiff: !!l.skiff,
+      cOk: !!l.cOk,
+      nietIn: nietIn,
+      aanwezig: !!l.aanwezig,
+      voorkeur: voorkeur,
+      verplicht: !!l.verplicht && voorkeur !== ''
+    };
+  });
+  // niet samen en groepen: alleen bestaande leden
+  const nietSamen = lijstVeld(T.nietSamen, 1000, 'niet samen').filter(pr => {
+    if (!Array.isArray(pr) || pr.length !== 2) throw new Error('ongeldig paar bij niet samen');
+    return ledenIds.has(pr[0]) && ledenIds.has(pr[1]) && pr[0] !== pr[1];
+  }).map(pr => [pr[0], pr[1]]);
+  const groepen = lijstVeld(T.groepen, 200, 'groepen').map(gr => {
+    return lijstVeld(gr, 50, 'groep').filter(id => ledenIds.has(id));
+  }).filter(gr => gr.length >= 2);
+  // strafpunten (alleen bekende namen, getallen)
+  const gewichten = {};
+  if (T.gewichten && typeof T.gewichten === 'object') {
+    for (const k of Object.keys(STANDAARD_GEWICHTEN)) {
+      const x = T.gewichten[k];
+      if (typeof x === 'number' && isFinite(x) && x >= 0 && x <= 100000) gewichten[k] = x;
+    }
+  }
+  let oefen = '';
+  if (botenIds.has(T.oefen)) oefen = T.oefen;
+  return {
+    boten: boten,
+    leden: leden,
+    maxBeg: getalVeld(T.maxBeg, 0, 8, 1, 'maximum beginners'),
+    nietSamen: nietSamen,
+    groepen: groepen,
+    skiffAan: !!T.skiffAan,
+    winter2x: T.winter2x !== false,
+    begSamen: !!T.begSamen,
+    oefen: oefen,
+    gewichten: gewichten,
+    voorbeeld: false
+  };
+}
+// tekst inlezen als JSON, met maximale grootte
+function leesJson(tekst) {
+  if (typeof tekst !== 'string' || tekst.length > LIMIET.tekst) throw new Error('bestand is te groot');
+  return JSON.parse(tekst);
+}
+
 function load() {
   try {
     const t = localStorage.getItem(KEY);
-    if (t) return JSON.parse(t);
+    if (t) return leesJson(t);
   } catch (e) {}
   // nieuw: leeg beginnen
   return { boten: [], leden: [], maxBeg: 1, nietSamen: [], groepen: [], skiffAan: false, winter2x: true, voorbeeld: false };
@@ -862,8 +987,11 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
 }
 // oudere gegevens aanvullen met nieuwe velden
-function normaliseer() {
-  S.boten.forEach(b => {
+function normaliseer(T) {
+  if (!Array.isArray(T.boten)) T.boten = [];
+  if (!Array.isArray(T.leden)) T.leden = [];
+  T.boten.forEach(b => {
+    if (!b || typeof b !== 'object') return;
     if (!b.sturen) {
       if (b.stuur) {
         b.sturen = 'stuurman';
@@ -878,18 +1006,26 @@ function normaliseer() {
     // geen reserveboten meer; voorkeur wordt bij de indeling gekozen
     if (!b.gebruik || b.gebruik === 'reserve') b.gebruik = 'normaal';
   });
-  S.leden.forEach(p => {
+  T.leden.forEach(p => {
+    if (!p || typeof p !== 'object') return;
     if (p.boegstuur === undefined) p.boegstuur = false;
     if (p.voetstuur === undefined) p.voetstuur = false;
     if (p.skiff === undefined) p.skiff = false;
     if (p.cOk === undefined) p.cOk = false;
   });
-  if (S.skiffAan === undefined) S.skiffAan = false;
-  if (S.winter2x === undefined) S.winter2x = true;
-  if (!S.groepen) S.groepen = [];
+  if (T.skiffAan === undefined) T.skiffAan = false;
+  if (T.winter2x === undefined) T.winter2x = true;
+  if (!T.groepen) T.groepen = [];
 }
 let S = load();
-normaliseer();
+let opstartMelding = '';
+// ook opgeslagen gegevens controleren
+try {
+  S = controleer(S);
+} catch (e) {
+  S = controleer({ boten: [], leden: [] });
+  opstartMelding = 'Opgeslagen gegevens waren beschadigd of ongeldig (' + e.message + ') en zijn niet geladen.';
+}
 // browser vragen de gegevens blijvend te bewaren (de browser beslist zelf)
 try {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -947,9 +1083,9 @@ function renderDag() {
     $('#pres').innerHTML = '<p class="mute">Nog geen leden. Voeg ze toe onder Leden, of laad daar een bestand.</p>';
   }
   if (S.leden.length) $('#pres').innerHTML = S.leden.map(p => `
-    <div class="pres" data-id="${p.id}">
-      <input type="checkbox" data-pres id="pr-${p.id}"${p.aanwezig ? ' checked' : ''}>
-      <label for="pr-${p.id}">${esc(p.naam)} <span class="tag">${esc(NIV[p.niveau])}</span></label>
+    <div class="pres" data-id="${esc(p.id)}">
+      <input type="checkbox" data-pres id="pr-${esc(p.id)}"${p.aanwezig ? ' checked' : ''}>
+      <label for="pr-${esc(p.id)}">${esc(p.naam)} <span class="tag">${esc(NIV[p.niveau])}</span></label>
       <select data-pref aria-label="Voorkeur ${esc(p.naam)}">
         ${opt('', 'Geen voorkeur', p.voorkeur)}
         ${opt('stuur', 'Wil sturen', p.voorkeur)}
@@ -961,7 +1097,7 @@ function renderDag() {
   $('#oefen').innerHTML = opt('', 'Geen', S.oefen || '') +
     S.boten.filter(b => b.mat === 'glad').map(b => opt(b.id, b.naam, S.oefen || '')).join('');
   $('#vandaag').innerHTML = S.boten.map(b =>
-    `<span class="bootchip"><label><input type="checkbox" data-vandaag="${b.id}"${b.vandaag ? ' checked' : ''}> ${esc(b.naam)}</label><label class="vk" title="Voorkeursboot: wordt eerder gevuld dan andere boten van hetzelfde materiaal"><input type="checkbox" data-vk="${b.id}"${b.gebruik === 'voorkeur' ? ' checked' : ''}> voorkeur</label></span>`).join('');
+    `<span class="bootchip"><label><input type="checkbox" data-vandaag="${esc(b.id)}"${b.vandaag ? ' checked' : ''}> ${esc(b.naam)}</label><label class="vk" title="Voorkeursboot: wordt eerder gevuld dan andere boten van hetzelfde materiaal"><input type="checkbox" data-vk="${esc(b.id)}"${b.gebruik === 'voorkeur' ? ' checked' : ''}> voorkeur</label></span>`).join('');
   telling();
   $('#vb').hidden = !S.voorbeeld;
 }
@@ -1598,7 +1734,7 @@ function sorteerbaar(tbodySel, lijstNaam, render) {
 function renderLeden() {
   $('#maxbeg').value = S.maxBeg;
   $('#ledenBody').innerHTML = S.leden.map(p => `
-    <tr data-id="${p.id}">
+    <tr data-id="${esc(p.id)}">
       ${GREEP}
       <td><input type="text" data-f="naam" value="${esc(p.naam)}" aria-label="Naam"></td>
       <td><select data-f="niveau">${Object.keys(NIV).map(k => opt(k, NIV[k], p.niveau)).join('')}</select></td>
@@ -1618,7 +1754,7 @@ function renderLeden() {
   $('#nsLijst').innerHTML = S.nietSamen.map((pr, i) =>
     `<li>${esc(naamVan(pr[0]))} en ${esc(naamVan(pr[1]))} <button class="x" data-ns="${i}" aria-label="Verwijder">×</button></li>`).join('');
   $('#grOpties').innerHTML = S.leden.map(p =>
-    `<label><input type="checkbox" value="${p.id}"> ${esc(p.naam)}</label>`).join('');
+    `<label><input type="checkbox" value="${esc(p.id)}"> ${esc(p.naam)}</label>`).join('');
   $('#grLijst').innerHTML = (S.groepen || []).map((g, i) =>
     `<li>${g.map(id => esc(naamVan(id))).join(', ')} <button class="x" data-gr="${i}" aria-label="Verwijder">×</button></li>`).join('');
 }
@@ -1761,17 +1897,17 @@ $('#bestandBoten').onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
   try {
-    const d = JSON.parse(await f.text());
-    if (!Array.isArray(d.boten)) throw 0;
-    S.boten = d.boten;
-    if (d.skiffAan !== undefined) S.skiffAan = d.skiffAan;
-    if (d.winter2x !== undefined) S.winter2x = d.winter2x;
-    normaliseer();
-    S.voorbeeld = false;
+    const d = leesJson(await f.text());
+    if (!Array.isArray(d.boten)) throw new Error('geen boten in het bestand');
+    // eerst een gecontroleerde kopie maken; pas als alles klopt de gegevens vervangen
+    const nieuw = Object.assign({}, S, { boten: d.boten });
+    if (d.skiffAan !== undefined) nieuw.skiffAan = d.skiffAan;
+    if (d.winter2x !== undefined) nieuw.winter2x = d.winter2x;
+    S = controleer(nieuw);
     save(); renderAlles();
     $('#msgBoten').textContent = 'Boten geladen.';
   } catch (err) {
-    $('#msgBoten').textContent = 'Dit lijkt geen geldig botenbestand.';
+    $('#msgBoten').textContent = 'Bestand afgekeurd: ' + (err && err.message ? err.message : 'geen geldig botenbestand') + '.';
   }
   e.target.value = '';
 };
@@ -1783,27 +1919,28 @@ $('#bestand').onchange = async e => {
 };
 $('#imp').onclick = () => {
   try {
-    const d = JSON.parse($('#impTxt').value);
-    if (!Array.isArray(d.boten) && !Array.isArray(d.leden)) throw 0;
+    const d = leesJson($('#impTxt').value);
+    if (!Array.isArray(d.boten) && !Array.isArray(d.leden)) throw new Error('geen leden of boten gevonden');
     // leden-bestand, boten-bestand of alles: alleen vervangen wat erin staat
+    // (eerst een gecontroleerde kopie; pas als alles klopt de gegevens vervangen)
+    const nieuw = Object.assign({}, S);
     if (Array.isArray(d.leden)) {
-      S.leden = d.leden;
-      ['nietSamen', 'groepen', 'maxBeg'].forEach(k => { if (d[k] !== undefined) S[k] = d[k]; });
+      nieuw.leden = d.leden;
+      ['nietSamen', 'groepen', 'maxBeg'].forEach(k => { if (d[k] !== undefined) nieuw[k] = d[k]; });
     }
     if (Array.isArray(d.boten)) {
-      S.boten = d.boten;
-      ['skiffAan', 'winter2x', 'oefen'].forEach(k => { if (d[k] !== undefined) S[k] = d[k]; });
+      nieuw.boten = d.boten;
+      ['skiffAan', 'winter2x', 'oefen'].forEach(k => { if (d[k] !== undefined) nieuw[k] = d[k]; });
     }
-    if (d.gewichten) S.gewichten = d.gewichten;
-    S.voorbeeld = false;
-    normaliseer();
+    if (d.gewichten) nieuw.gewichten = d.gewichten;
+    S = controleer(nieuw);
     save(); renderAlles();
     let wat = 'Leden geladen.';
     if (Array.isArray(d.leden) && Array.isArray(d.boten)) wat = 'Leden en boten geladen.';
     if (!Array.isArray(d.leden)) wat = 'Boten geladen.';
     $('#msg').textContent = wat;
   } catch (e) {
-    $('#msg').textContent = 'Dit lijkt geen geldige gekopieerde gegevens.';
+    $('#msg').textContent = 'Afgekeurd, er is niets veranderd: ' + (e && e.message ? e.message : 'geen geldige gegevens') + '.';
   }
 };
 let leegKlik = false;
@@ -1823,7 +1960,7 @@ function renderBoten() {
   $('#skiffAan').checked = !!S.skiffAan;
   $('#dubbelBeg').checked = !S.winter2x;
   $('#botenBody').innerHTML = S.boten.map(b => `
-    <tr data-id="${b.id}">
+    <tr data-id="${esc(b.id)}">
       ${GREEP}
       <td><input type="text" data-f="naam" value="${esc(b.naam)}" aria-label="Naam"></td>
       <td><input type="text" data-f="type" value="${esc(b.type)}" placeholder="bijv. C4+"></td>
@@ -1877,6 +2014,13 @@ document.querySelector('nav').addEventListener('click', e => {
   renderAlles();
 });
 renderAlles();
+if (opstartMelding) {
+  $('#uit').innerHTML = '';
+  const m = document.createElement('div');
+  m.className = 'note bad';
+  m.textContent = opstartMelding;
+  $('#uit').appendChild(m);
+}
 
 // ---------- Standaard boten uit boten.json (naast index.html, bijv. op GitHub) ----------
 // vervang = false: alleen gebruiken als er nog geen boten zijn
@@ -1884,13 +2028,13 @@ async function laadStandaardBoten(vervang) {
   try {
     const r = await fetch('boten.json', { cache: 'no-cache' });
     if (!r.ok) throw 0;
-    const d = await r.json();
+    const d = leesJson(await r.text());
     if (!Array.isArray(d.boten)) throw 0;
     if (!vervang && S.boten.length) return 'al boten';
-    S.boten = d.boten;
-    if (d.skiffAan !== undefined) S.skiffAan = d.skiffAan;
-    if (d.winter2x !== undefined) S.winter2x = d.winter2x;
-    normaliseer();
+    const nieuw = Object.assign({}, S, { boten: d.boten });
+    if (d.skiffAan !== undefined) nieuw.skiffAan = d.skiffAan;
+    if (d.winter2x !== undefined) nieuw.winter2x = d.winter2x;
+    S = controleer(nieuw);
     save(); renderAlles();
     return 'geladen';
   } catch (e) {
