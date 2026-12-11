@@ -182,7 +182,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   </table></div>
   <button id="nieuweBoot" style="margin-top:10px">+ Boot toevoegen</button>
   <h2>Boten bewaren</h2>
-  <div class="row"><button id="dlBoten" hidden>Download boten als .txt</button><label class="row" style="gap:6px">Laad boten uit bestand <input type="file" id="bestandBoten" accept=".txt,.json,text/plain"></label></div>
+  <div class="row"><button id="dlBoten" hidden>Download boten als .txt</button><button id="stdBoten">Zet standaard boten terug</button><label class="row" style="gap:6px">Laad boten uit bestand <input type="file" id="bestandBoten" accept=".txt,.json,text/plain"></label></div>
   <p id="msgBoten" class="mute"></p>
 </main>
 
@@ -855,8 +855,8 @@ function load() {
     const t = localStorage.getItem(KEY);
     if (t) return JSON.parse(t);
   } catch (e) {}
-  // nieuw: begint met de boten van de vereniging, zonder leden
-  return {"boten": [{"id": "x46aca5", "naam": "Botaurus", "type": "4x+", "mat": "glad", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}, {"id": "6jyr924", "naam": "Zwaan", "type": "4x+", "mat": "glad", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}, {"id": "1uji5ez", "naam": "C-Falk", "type": "C4x+", "mat": "C", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal", "gat": true}, {"id": "v99pmum", "naam": "Tureluur", "type": "C4x+", "mat": "C", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal", "gat": true}, {"id": "8k2ab4s", "naam": "Stormvogel", "type": "C3x+", "mat": "C", "plaatsen": 3, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}, {"id": "y534zot", "naam": "Mooievaart", "type": "C4x+", "mat": "C", "plaatsen": 5, "sturen": "flex", "vandaag": true, "gebruik": "normaal", "gat": true}, {"id": "0ppfxmu", "naam": "Kemphen", "type": "C2x+", "mat": "C", "plaatsen": 3, "sturen": "flex", "vandaag": true, "gebruik": "normaal"}, {"id": "th2esxk", "naam": "Rietgors", "type": "C4x+", "mat": "C", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal", "gat": true}, {"id": "cao8x0e", "naam": "Bonte Piet", "type": "C2x+", "mat": "C", "plaatsen": 3, "sturen": "flex", "vandaag": true, "gebruik": "normaal"}, {"id": "l1yfku9", "naam": "Fuut", "type": "C2x+", "mat": "C", "plaatsen": 2, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}, {"id": "krnicp4", "naam": "Crex Crex", "type": "2x", "mat": "glad", "plaatsen": 2, "sturen": "boeg", "vandaag": true, "gebruik": "normaal"}, {"id": "4dhy0bf", "naam": "Pica Pica", "type": "2x", "mat": "glad", "plaatsen": 2, "sturen": "boeg", "vandaag": true, "gebruik": "normaal"}, {"id": "rs303wv", "naam": "Duiker", "type": "C2x+", "mat": "C", "plaatsen": 2, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}], "leden": [], "maxBeg": 1, "nietSamen": [], "groepen": [], "skiffAan": false, "winter2x": false, "voorbeeld": false};
+  // nieuw: leeg beginnen
+  return { boten: [], leden: [], maxBeg: 1, nietSamen: [], groepen: [], skiffAan: false, winter2x: true, voorbeeld: false };
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -1252,6 +1252,9 @@ function renderUit() {
   }
   h += '<div class="boats">';
   const STUREN = { stuurman: 'stuurman', boeg: 'boegstuur', voet: 'voetstuur', flex: 'voetstuur of stuurman', geen: '' };
+  // ingedeelde boten bovenaan, lege boten eronder
+  const kaartGebruikt = [];
+  const kaartLeeg = [];
   m.boats.forEach((b, bi) => {
     if (b.skiff) return;
     const mijn = m.slots.map((s, si) => si).filter(si => m.slots[si].b === bi);
@@ -1264,10 +1267,15 @@ function renderUit() {
     if (b.id === S.oefen) info += ' · oefenboot';
     let knop = '';
     if (bezet.length) knop = `<button class="bootslot" data-bootvast="${bi}">${allesVast ? 'Maak los' : 'Zet vast'}</button>`;
-    h += `<div class="boot${b.mat === 'glad' ? ' glad' : ''}${leeg ? ' ongebruikt' : ''}${allesVast ? ' vastboot' : ''}">
+    const kaart = `<div class="boot${b.mat === 'glad' ? ' glad' : ''}${leeg ? ' ongebruikt' : ''}${allesVast ? ' vastboot' : ''}">
       <h3>${esc(b.naam)} <span>${info}</span>${knop}</h3>
       <ol>${mijn.map(si => `<li>${plek(si)}</li>`).join('')}</ol>
     </div>`;
+    if (leeg) {
+      kaartLeeg.push(kaart);
+    } else {
+      kaartGebruikt.push(kaart);
+    }
   });
   // alle skiffs samen: de gebruikte plus één lege plek om naartoe te slepen
   const skiffPlekken = m.slots.map((sl, si) => si).filter(si => m.boats[m.slots[si].b].skiff);
@@ -1275,10 +1283,16 @@ function renderUit() {
   const legeSkiff = skiffPlekken.find(si => occ[si] < 0);
   let skiffLijst = gebruikteSkiffs.map(si => `<li>${plek(si)}</li>`).join('');
   if (legeSkiff !== undefined) skiffLijst += `<li>${plek(legeSkiff)}</li>`;
-  h += `<div class="boot${gebruikteSkiffs.length ? '' : ' ongebruikt'}">
+  const skiffKaart = `<div class="boot${gebruikteSkiffs.length ? '' : ' ongebruikt'}">
       <h3>Skiffs <span>${S.skiffAan ? 'toegestaan' : 'alleen op voorkeur'}</span></h3>
       <ul style="margin:10px 0 0;padding-left:22px">${skiffLijst}</ul>
     </div>`;
+  if (gebruikteSkiffs.length) {
+    kaartGebruikt.push(skiffKaart);
+  } else {
+    kaartLeeg.push(skiffKaart);
+  }
+  h += kaartGebruikt.join('') + kaartLeeg.join('');
   h += '</div>';
   const kant = m.people.map((p, pi) => pi).filter(pi => pos[pi] < 0);
   let kantTekst = '<span class="mute">niemand</span>';
@@ -1863,6 +1877,35 @@ document.querySelector('nav').addEventListener('click', e => {
   renderAlles();
 });
 renderAlles();
+
+// ---------- Standaard boten uit boten.json (naast index.html, bijv. op GitHub) ----------
+// vervang = false: alleen gebruiken als er nog geen boten zijn
+async function laadStandaardBoten(vervang) {
+  try {
+    const r = await fetch('boten.json', { cache: 'no-cache' });
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    if (!Array.isArray(d.boten)) throw 0;
+    if (!vervang && S.boten.length) return 'al boten';
+    S.boten = d.boten;
+    if (d.skiffAan !== undefined) S.skiffAan = d.skiffAan;
+    if (d.winter2x !== undefined) S.winter2x = d.winter2x;
+    normaliseer();
+    save(); renderAlles();
+    return 'geladen';
+  } catch (e) {
+    return 'niet gevonden';
+  }
+}
+laadStandaardBoten(false);
+$('#stdBoten').onclick = async () => {
+  const uitkomst = await laadStandaardBoten(true);
+  if (uitkomst === 'geladen') {
+    $('#msgBoten').textContent = 'Standaard boten geladen.';
+  } else {
+    $('#msgBoten').textContent = 'Geen standaard botenbestand (boten.json) gevonden.';
+  }
+};
 }
 </script>
 </body>

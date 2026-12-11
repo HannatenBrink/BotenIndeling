@@ -7,7 +7,7 @@ Open de pagina via GitHub Pages: https://hannatenbrink.github.io/BotenIndeling/
 ## Gebruik
 
 1. **Leden**: voeg leden toe of laad een ledenbestand (`.txt`) via *Laad uit bestand*.
-2. **Boten**: de boten van de vereniging staan er standaard in en zijn aan te passen.
+2. **Boten**: de standaard boten komen uit `boten.json`. Iedereen kan ze daarna in de pagina aanpassen; *Zet standaard boten terug* laadt `boten.json` opnieuw.
 3. **Indeling**: vink aan wie er is (of plak de tekst van afspreken.nl), kies eventueel voorkeursboten en klik op *Maak indeling*.
 
 ## Privacy
@@ -16,3 +16,10 @@ Alle gegevens (leden, voorkeuren) blijven in de browser van je eigen toestel.
 Er wordt niets naar GitHub of een andere server gestuurd.
 Zet ledenbestanden dus **niet** in deze repository; deel ze alleen privé met mede-organisatoren.
 Maak af en toe een back-up met *Download leden als .txt*.
+
+## Standaard boten aanpassen
+
+Pas `boten.json` aan (direct op GitHub met het potloodje), of:
+stel de boten in de pagina goed in, kies *Download boten als .txt*,
+hernoem dat bestand naar `boten.json` en upload het naar deze repository.
+Nieuwe gebruikers krijgen dan automatisch deze boten.

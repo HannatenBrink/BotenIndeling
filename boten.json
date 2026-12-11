@@ -1,0 +1,150 @@
+{
+ "boten": [
+  {
+   "id": "x46aca5",
+   "naam": "Botaurus",
+   "type": "4x+",
+   "mat": "glad",
+   "plaatsen": 4,
+   "sturen": "stuurman",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "6jyr924",
+   "naam": "Zwaan",
+   "type": "4x+",
+   "mat": "glad",
+   "plaatsen": 4,
+   "sturen": "stuurman",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "1uji5ez",
+   "naam": "C-Falk",
+   "type": "C4x+",
+   "mat": "C",
+   "plaatsen": 4,
+   "sturen": "stuurman",
+   "vandaag": true,
+   "gebruik": "normaal",
+   "gat": true
+  },
+  {
+   "id": "v99pmum",
+   "naam": "Tureluur",
+   "type": "C4x+",
+   "mat": "C",
+   "plaatsen": 4,
+   "sturen": "stuurman",
+   "vandaag": true,
+   "gebruik": "normaal",
+   "gat": true
+  },
+  {
+   "id": "8k2ab4s",
+   "naam": "Stormvogel",
+   "type": "C3x+",
+   "mat": "C",
+   "plaatsen": 3,
+   "sturen": "stuurman",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "y534zot",
+   "naam": "Mooievaart",
+   "type": "C4x+",
+   "mat": "C",
+   "plaatsen": 5,
+   "sturen": "flex",
+   "vandaag": true,
+   "gebruik": "normaal",
+   "gat": true
+  },
+  {
+   "id": "0ppfxmu",
+   "naam": "Kemphen",
+   "type": "C2x+",
+   "mat": "C",
+   "plaatsen": 3,
+   "sturen": "flex",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "th2esxk",
+   "naam": "Rietgors",
+   "type": "C4x+",
+   "mat": "C",
+   "plaatsen": 4,
+   "sturen": "stuurman",
+   "vandaag": true,
+   "gebruik": "normaal",
+   "gat": true
+  },
+  {
+   "id": "cao8x0e",
+   "naam": "Bonte Piet",
+   "type": "C2x+",
+   "mat": "C",
+   "plaatsen": 3,
+   "sturen": "flex",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "l1yfku9",
+   "naam": "Fuut",
+   "type": "C2x+",
+   "mat": "C",
+   "plaatsen": 2,
+   "sturen": "stuurman",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "krnicp4",
+   "naam": "Crex Crex",
+   "type": "2x",
+   "mat": "glad",
+   "plaatsen": 2,
+   "sturen": "boeg",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "4dhy0bf",
+   "naam": "Pica Pica",
+   "type": "2x",
+   "mat": "glad",
+   "plaatsen": 2,
+   "sturen": "boeg",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "rs303wv",
+   "naam": "Duiker",
+   "type": "C2x+",
+   "mat": "C",
+   "plaatsen": 2,
+   "sturen": "stuurman",
+   "vandaag": true,
+   "gebruik": "normaal"
+  },
+  {
+   "id": "zeeraaf1",
+   "naam": "Zeeraaf",
+   "type": "C2x",
+   "mat": "C",
+   "plaatsen": 2,
+   "sturen": "boeg",
+   "gebruik": "normaal",
+   "vandaag": true
+  }
+ ],
+ "skiffAan": false,
+ "winter2x": false
+}
