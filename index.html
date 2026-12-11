@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boten indeling</title>
+<meta name="description" content="Boten indeling: een hulpmiddel voor een roeivereniging om per dag een bootindeling te maken. Je voert boten en leden in met hun niveau, boeg- en voetstuur, skiffen en wie niet samen mag, vinkt aan wie er is en laat de indeling automatisch maken. Het lijkt op een afschrijfbord of ploegenindeling in een botenhuis.">
+<style>
+/* VOICE: helder clubhulpmiddel, rustig en praktisch
+   IDEA: het indelingsbord in het botenhuis
+   PICTURE: de indeling zelf, als bootkaarten met roeiplaatsen
+   COLOUR and TYPE: water-blauw, wit, bladgeel accent; systeemletter
+   LAYOUT: tabs bovenaan, kolom aanwezigen + bord met boten */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1620);--ink:light-dark(#10202f,#e6eef6);--mute:light-dark(#5a6b7b,#93a5b6);--line:light-dark(#d9e2ea,#24384a);--card:light-dark(#f3f7fa,#13222f);--blue:light-dark(#0b4f8a,#4b9be0);--acc:#ffb400;--groen:light-dark(#1b7f3b,#4cc274);--groenbg:light-dark(#d9f2df,#1d3d27);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
+input[type=text],input[type=number],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.main{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+small,.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff}
+header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:0}
+header h1{font-size:clamp(28px,4vw,40px);font-weight:800;padding-bottom:14px}
+nav{display:flex;gap:4px}
+nav button{background:transparent;border:0;border-radius:8px 8px 0 0;color:#fff;font-weight:600;padding:10px 18px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="band">
+  <h1>Boten indeling</h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="dag" aria-selected="true">Indeling</button>
+    <button role="tab" data-tab="leden" aria-selected="false">Leden</button>
+    <button role="tab" data-tab="boten" aria-selected="false">Boten</button>
+  </nav>
+</div></header>
+
+<style>
+.dag{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px}
+@media(max-width:800px){.dag{grid-template-columns:minmax(0,1fr)}}
+.side h2,.bord h2{font-size:20px;margin-bottom:10px}
+.pres{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,130px) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.pres label{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;cursor:pointer}
+.pres label .tag{font-size:12px;white-space:nowrap}
+.pres select{min-height:38px;padding:4px 6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+#vandaag{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.chips .bootchip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:10px;padding:2px 10px 2px 8px;gap:8px}
+.chips label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.chips label.vk{font-size:13px;color:var(--mute);border-left:1px solid var(--line);padding-left:8px}
+.chips label.vk input{width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.boats{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
+.boot{background:var(--card);border-radius:12px;padding:14px 16px;border-top:6px solid var(--blue)}
+.boot.glad{border-top-color:var(--acc)}
+.boot h3{font-size:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+.boot h3 span{font-weight:400;color:var(--mute);font-size:14px}
+.boot ol{margin:10px 0 0;padding-left:22px}
+.boot li{padding:2px 0}
+.boot .st{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.tag{font-size:13px;color:var(--mute)}
+.note{margin-top:18px;padding:12px 16px;border-radius:10px;background:var(--card)}
+.note.bad{color:var(--bad)}
+.rood,.tag.rood{color:var(--bad);font-weight:600}
+.chip{display:inline-block;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:grab;margin:1px 0}
+.chip.vast{border:2px solid var(--groen)}
+.chip.gekozen{outline:3px solid var(--acc)}
+.chip.vrij{background:var(--groenbg)}
+.keuzebalk{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--groenbg)}
+.keuzebalk button{min-height:36px;padding:4px 12px}
+.slot{width:12px;height:12px;vertical-align:-1px;margin-left:4px;fill:var(--groen)}
+.boot.vastboot{outline:2px solid var(--groen)}
+.bootslot{min-height:32px;padding:2px 8px;font-size:13px;margin-left:auto}
+.boot h3 .bootslot{font-weight:400}
+.chip.rood{color:var(--bad);font-weight:600}
+.plek{display:inline-block;min-width:70%;min-height:34px;padding:2px 0}
+.kant .chip{margin-right:4px}
+.leegplek{color:var(--mute);font-style:italic;display:inline-block;padding:3px 9px;border:1px dashed var(--line);border-radius:6px}
+.boot.ongebruikt{opacity:.55}
+td.n,th.n{text-align:right;white-space:nowrap}
+.leeg{padding:40px 20px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--mute)}
+</style>
+<main class="band" id="t-dag">
+  <div class="dag">
+    <section class="side">
+      <h2>Wie is er?</h2>
+      <div class="row"><button id="alle">Iedereen</button><button id="niemand">Niemand</button></div>
+      <details id="afsp" style="margin:10px 0"><summary><b>Aanwezigen uit afspreken.nl</b></summary>
+        <p class="mute" style="font-size:13px;margin:6px 0">Kopieer de hele pagina van afspreken.nl en plak hem hieronder. Kies de datum en klik op Neem over.</p>
+        <textarea id="afTxt" placeholder="Plak hier de tekst van afspreken.nl"></textarea>
+        <div class="row" style="margin-top:8px"><select id="afDatum" style="flex:1"></select><button id="afNeem">Neem over</button></div>
+        <p id="afMsg" class="mute" style="font-size:14px"></p>
+      </details>
+      <div id="pres"></div>
+      <h2 style="margin-top:20px">Boten vandaag</h2>
+      <p class="mute" style="font-size:13px;margin:0">Voorkeur: deze boot wordt eerder gevuld dan andere boten van hetzelfde materiaal.</p>
+      <div class="chips" id="vandaag"></div>
+      <label for="oefen">Oefenboot voor beginners <small>(geen maximum)</small></label>
+      <select id="oefen"></select>
+      <label style="display:flex;gap:8px;margin-top:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="begSamen" style="margin-top:2px;flex:none"> <span>Alle beginners glad samen in één gladde boot, met minstens 1 ervaren glad erbij <small>(om te oefenen)</small></span></label>
+      <details id="strafBlok" style="margin-top:20px;display:none"><summary><b>Strafpunten (test)</b></summary>
+        <p class="mute" style="font-size:13px">Harde regels kosten 10000, iemand niet indelen 1000. Hieronder de zachte wensen.</p>
+        <div id="gew"></div>
+        <div class="row" style="margin-top:8px"><button class="main" id="gewMaak">Maak indeling met deze punten</button><button id="gewReset">Terug naar standaard</button></div>
+      </details>
+    </section>
+    <section class="bord">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="telling">Indeling</h2>
+        <div class="row"><button class="main" id="maak">Maak indeling</button><button id="kopie" hidden>Kopieer als tekst</button><button id="los" hidden>Maak vaste plaatsen los</button><button id="vergBtn" hidden>Vergelijk met optimaal (test)</button></div>
+      </div>
+      <div id="vergelijk"></div>
+      <div id="uit"><div class="leeg">Vink aan wie er is en klik op <b>Maak indeling</b>. Nog een keer klikken geeft een andere indeling.</div></div>
+    </section>
+  </div>
+  <p class="mute" id="vb" style="font-size:13px;margin-top:24px">De boten en leden zijn voorbeeldgegevens. Vervang ze onder Leden en Boten.</p>
+</main>
+
+<style>
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:6px}
+td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:middle}
+td.c{text-align:center}
+.x{min-width:44px;padding:0;background:transparent;border:0;font-size:22px;color:var(--mute)}
+.greep{white-space:nowrap}
+.hand{cursor:grab;font-size:20px;color:var(--mute);padding:0 6px;user-select:none}
+.pijl{min-height:36px;min-width:36px;padding:0;margin-left:2px}
+tr.erboven td{border-top:3px solid var(--blue)}
+details.alleen summary{cursor:pointer;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+details.alleen div{display:grid;gap:4px;padding:6px 0}
+details.alleen label{display:flex;gap:6px;align-items:center}
+.panel h2{font-size:22px;margin:24px 0 10px}
+.panel h2:first-child{margin-top:0}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
+</style>
+<main class="band panel" id="t-leden" hidden>
+  <h2>Leden</h2>
+  <p class="mute">Boegstuur: kan een ongestuurde boot vanaf de boeg sturen. Voetstuur: kan met het voetstuur in een C-boot sturen. Tempo: wil graag hard of rustig roeien (het programma zet die liever niet samen). Skiff: wil graag skiffen. C-boot ok: gladde roeier die het niet erg vindt in een C-boot (anders liever niet). Liever niet in: boottypes waar iemand liever niet in zit (kost strafpunten, mag wel). Beginners zonder proef roeien alleen mee in C-materiaal. C-roeiers gaan alleen in C-boten, tenzij je op de dag een gladde boot als voorkeur kiest (om te oefenen); dan krijg je een melding en tellen ze als beginner. Beginners glad mogen in gladde boten, maar per gladde boot maximaal <input type="number" id="maxbeg" min="0" max="8" style="width:70px;display:inline-block"> beginner(s).</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Volgorde</th><th>Naam</th><th>Niveau</th><th>Tempo</th><th>Boegstuur</th><th>Voetstuur</th><th>Skiff</th><th>C-boot ok</th><th>Liever niet in</th><th></th></tr></thead>
+    <tbody id="ledenBody"></tbody>
+  </table></div>
+  <button id="nieuwLid" style="margin-top:10px">+ Lid toevoegen</button>
+
+  <h2>Graag samen trainen</h2>
+  <p class="mute">Bijvoorbeeld een ploeg voor een wedstrijd of examen. Wie aanwezig is, wordt zo mogelijk in dezelfde boot gezet.</p>
+  <div class="row"><details class="alleen" id="grKies"><summary>Kies leden</summary><div id="grOpties"></div></details><button id="grAdd">Groep toevoegen</button></div>
+  <ul id="grLijst"></ul>
+
+  <h2>Niet samen in één boot</h2>
+  <div class="row" style="max-width:560px"><select id="ns1" style="flex:1"></select><select id="ns2" style="flex:1"></select><button id="nsAdd">Toevoegen</button></div>
+  <ul id="nsLijst"></ul>
+
+  <h2>Leden bewaren en delen</h2>
+  <p class="mute">Alles wordt in deze browser bewaard. Download de leden als bestand (de boten download je onder Boten), of kopieer alle gegevens (leden én boten) en plak ze elders hieronder.</p>
+  <div class="row"><button id="exp">Kopieer alle gegevens</button><button id="dl" hidden>Download leden als .txt</button><label class="row" style="gap:6px">Laad uit bestand <input type="file" id="bestand" accept=".txt,.json,text/plain"></label><button id="leeg">Begin met lege lijst</button></div>
+  <textarea id="impTxt" placeholder="Plak hier gekopieerde gegevens" style="margin-top:10px"></textarea>
+  <button id="imp" style="margin-top:8px">Laad gegevens</button>
+  <p id="msg" class="mute"></p>
+</main>
+
+<main class="band panel" id="t-boten" hidden>
+  <h2>Boten</h2>
+  <p class="mute">Met ⠿ (slepen) of de pijltjes zet je de boten in de volgorde waarin ze op de indeling staan. Type is vrij te kiezen (bijv. C4+, C4x, 4+, 2-, 2x) en wordt gebruikt voor voorkeuren. Skiffs hoef je niet in te voeren, roeiers kiezen zelf. Bij boegstuur of voetstuur moet er iemand in zitten die dat kan. </p>
+  <p class="mute"><b>Wat vul je in bij Roeiers?</b> Bij <b>stuurman</b>: het aantal roeiers; de stuur komt er vanzelf bij (C4+ = 4). Bij <b>voetstuur</b>, <b>boegstuur</b> en <b>voetstuur of stuurman</b>: het totale aantal mensen in de boot, want een van hen stuurt (bijv. 4 = 4 roeiers met voetstuur, of 3 roeiers + stuur). <b>Gat mag</b>: de boot mag met 1 lege roeiplek varen; dat kost veel strafpunten, dus alleen als het echt niet anders kan.</p>
+  <div class="row" style="margin-bottom:12px"><label class="row" style="gap:6px"><input type="checkbox" id="skiffAan"> Skiffen toegestaan</label><small>(ook als dit uit staat, kan wie skiff als voorkeur kiest wel skiffen)</small></div>
+  <div class="row" style="margin-bottom:16px"><label class="row" style="gap:6px"><input type="checkbox" id="dubbelBeg"> Dubbeltwee met 1 beginnend glad toegestaan</label><small>(boten met type 2x; uit = alleen ervaren glad)</small></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Volgorde</th><th>Naam</th><th>Type</th><th>Materiaal</th><th>Roeiers</th><th>Sturen</th><th>Gat mag</th><th></th></tr></thead>
+    <tbody id="botenBody"></tbody>
+  </table></div>
+  <button id="nieuweBoot" style="margin-top:10px">+ Boot toevoegen</button>
+  <h2>Boten bewaren</h2>
+  <div class="row"><button id="dlBoten" hidden>Download boten als .txt</button><label class="row" style="gap:6px">Laad boten uit bestand <input type="file" id="bestandBoten" accept=".txt,.json,text/plain"></label></div>
+  <p id="msgBoten" class="mute"></p>
+</main>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}</style>
+
+<script>
+// Stap 1: model met alle plaatsen, regels en de strafscore
+// boats:  [{id, naam, type, mat:'C'|'glad', plaatsen, sturen:'stuurman'|'boeg'|'voet'|'flex'|'geen', gebruik:'voorkeur'|'normaal' (voorkeur wordt bij de indeling gekozen)}]
+// people: [{id, naam, niveau:'nieuw'|'C'|'beg'|'erv', tempo:''|'rustig'|'hard', boegstuur, voetstuur, skiff,
+//           voorkeur:''|'stuur'|'b:<id>'|'t:<type>', verplicht}]
+// opts:   {maxBeg, pairs, oefen, groepen, skiffAan, winter2x}
+// Standaard strafpunten (aan te passen via opts.gewichten)
+const STANDAARD_GEWICHTEN = {
+  voorkeur: 8, cboot: 20, cbootBeg: 8, nietin: 10, groep: 5, tempo: 0, voorkeursboot: 10,
+  flex: 0, oefen: 5, skiff: 2, gat: 300
+};
+// Harde regels (onmogelijk) en niet ingedeeld (moet echt niet)
+const HARD = 10000;
+const KANT = 1000;
+
+function maakModel(echteBoten, mensen, opts) {
+  // alle personen in dezelfde vorm (sneller rekenen, en ontbrekende velden ingevuld)
+  const people = mensen.map(p => ({
+    id: p.id, naam: p.naam, niveau: p.niveau, tempo: p.tempo || '', cOk: !!p.cOk,
+    voorkeur: p.voorkeur || '', verplicht: !!p.verplicht, nietIn: p.nietIn || [],
+    boegstuur: !!p.boegstuur, voetstuur: !!p.voetstuur, skiff: !!p.skiff
+  }));
+  const maxBeg = opts.maxBeg;
+  const g = Object.assign({}, STANDAARD_GEWICHTEN, opts.gewichten || {});
+  // Skiffs zijn er genoeg: één virtuele skiff per mogelijke skiffer, plus één extra
+  // (om er met de hand iemand naartoe te kunnen slepen)
+  const nSkiffs = people.filter(p => p.voorkeur === 't:skiff' || (opts.skiffAan && p.skiff)).length + 1;
+  const skiffs = [];
+  for (let i = 0; i < nSkiffs; i++) {
+    skiffs.push({ id: 'skiff' + i, naam: 'Skiff', type: 'skiff', mat: 'C', plaatsen: 1, sturen: 'geen', skiff: true });
+  }
+  // alle boten in dezelfde vorm
+  const boats = echteBoten.concat(skiffs).map(b => ({
+    id: b.id, naam: b.naam, type: b.type || '', mat: b.mat, plaatsen: b.plaatsen,
+    sturen: b.sturen, gebruik: b.gebruik || 'normaal', gat: !!b.gat, skiff: !!b.skiff
+  }));
+  const isDubbel = b => /^2x/i.test(b.type || '') || /dubbel/i.test(b.type || '');
+
+  // Alle plaatsen (roeiplaatsen en stuurplaatsen) op een rij
+  const slots = [];
+  boats.forEach((b, bi) => {
+    // geen aparte stuurplaats: gestuurde boot heeft gewoon één plaats extra
+    const n = b.plaatsen + (b.sturen === 'stuurman' ? 1 : 0);
+    for (let i = 0; i < n; i++) slots.push({ b: bi, r: true, key: b.id + ':r' + i });
+  });
+  const nP = people.length;
+  const cap = boats.map(b => b.plaatsen + (b.sturen === 'stuurman' ? 1 : 0));
+  const naam = p => people[p].naam;
+
+  // Voorkeuren: wil[p](s) zegt of plaats s de voorkeur van p is
+  const wil = people.map(p => {
+    const v = p.voorkeur || '';
+    if (v === 'stuur') {
+      return s => boats[slots[s].b].sturen === 'stuurman' || boats[slots[s].b].sturen === 'flex';
+    }
+    if (v.startsWith('b:')) {
+      const bi = boats.findIndex(b => b.id === v.slice(2));
+      return s => slots[s].b === bi;
+    }
+    if (v.startsWith('t:')) {
+      const t = v.slice(2);
+      return s => boats[slots[s].b].type === t;
+    }
+    return null;
+  });
+
+  // Wie mag op welke plaats (harde regels)
+  // handmatig = true: handmatig geplaatst; C-roeier in gladde boot en
+  // iedereen in een skiff mag dan (alleen melding)
+  function mag(pi, si, handmatig) {
+    const p = people[pi];
+    const s = slots[si];
+    const b = boats[s.b];
+    if (p.verplicht && wil[pi] && !wil[pi](si)) return false;
+        if (b.skiff) {
+      if (handmatig) return true;
+      if (p.voorkeur === 't:skiff') return true;
+      return !!opts.skiffAan && !!p.skiff;
+    }
+    if (b.mat !== 'C') {
+      if (p.niveau === 'nieuw') return false;
+      if (p.niveau === 'C' && !handmatig && !(wil[pi] && wil[pi](si))) return false;
+      // dubbeltwee in de winter: alleen ervaren glad
+      if (isDubbel(b) && opts.winter2x && p.niveau !== 'erv') return false;
+    }
+    return true;
+  }
+  // kan p deze boot sturen (boegstuur of voetstuur)?
+  function kanSturen(p, b) {
+    if (b.sturen === 'boeg') return !!people[p].boegstuur;
+    if (b.sturen === 'voet') return !!people[p].voetstuur;
+    if (b.sturen === 'flex') return !!people[p].voetstuur;
+    return true;
+  }
+  const el = people.map((p, pi) => slots.map((s, si) => mag(pi, si, false)));
+  const opties = el.map(rij => rij.map((v, i) => (v ? i : -1)).filter(i => i >= 0));
+
+  // Niet-samen paren, oefenboot, groepen
+  const idx = new Map(people.map((p, i) => [p.id, i]));
+  const paren = opts.pairs
+    .map(([a, b]) => [idx.get(a), idx.get(b)])
+    .filter(([a, b]) => a !== undefined && b !== undefined);
+  const oefenIdx = boats.findIndex(b => b.id === opts.oefen);
+  // welke boot is vandaag de beginnersboot (geen maximum aan beginners)?
+  // vaste oefenboot, of bij 'beginners samen' de gladde boot met de meeste beginners
+  function beginnersBoot(begAll) {
+    if (oefenIdx >= 0) return oefenIdx;
+    if (!opts.begSamen) return -1;
+    let beste = -1;
+    for (let b = 0; b < boats.length; b++) {
+      if (begAll[b] > 0 && (beste < 0 || begAll[b] > begAll[beste])) beste = b;
+    }
+    return beste;
+  }
+  const isBeg = p => people[p].niveau === 'beg' || people[p].niveau === 'C';
+  // groepen: alleen de aanwezige leden, en alleen als er minstens 2 zijn
+  const groepen = [];
+  for (const gr of opts.groepen) {
+    const aanw = gr.map(id => idx.get(id)).filter(i => i !== undefined);
+    if (aanw.length >= 2) groepen.push(aanw);
+  }
+
+  // Strafscore. w = gewicht van harde regels (tijdens zoeken oplopend tot HARD).
+  // log (array of null): als gegeven, komt elke strafpost erin met uitleg.
+  function kosten(pos, w, log) {
+    let c = 0;
+    function add(pt, soort, tekst) {
+      c += pt;
+      if (log) log.push({ pt, soort, tekst: tekst() });
+    }
+    const cnt = new Array(boats.length).fill(0);
+    const beg = new Array(boats.length).fill(0);
+    const erv = new Array(boats.length).fill(0);
+    const begPlek = []; // [persoon, boot] van beginners glad
+    const kan = new Array(boats.length).fill(0);
+    const hard = new Array(boats.length).fill(0);
+    const rustig = new Array(boats.length).fill(0);
+    const wilStuur = new Array(boats.length).fill(0);
+    // niet ingedeeld: tijdens het zoeken 100, bij de eindscore KANT
+    let kant = 100;
+    if (w >= HARD) kant = KANT;
+    for (let p = 0; p < nP; p++) {
+      const s = pos[p];
+      const moet = people[p].verplicht ? ' (moet)' : '';
+      if (s < 0) {
+        add(kant, 'kant', () => naam(p) + ' is niet ingedeeld');
+        if (wil[p]) add(g.voorkeur, 'voorkeur', () => naam(p) + ': voorkeur niet gehaald' + moet);
+        continue;
+      }
+      const bi = slots[s].b;
+      cnt[bi]++;
+      if (!el[p][s] && !mag(p, s, true)) {
+        add(w, 'regel', () => naam(p) + ' mag niet op deze plaats in ' + boats[bi].naam);
+      }
+      if (slots[s].r && isBeg(p) && boats[bi].mat === 'glad') beg[bi]++;
+      if (people[p].niveau === 'erv') erv[bi]++;
+      if (people[p].niveau === 'beg') begPlek.push([p, bi]);
+      if (slots[s].r && kanSturen(p, boats[bi])) kan[bi]++;
+      if (people[p].tempo === 'hard') hard[bi]++;
+      if (people[p].tempo === 'rustig') rustig[bi]++;
+      if (people[p].voorkeur === 'stuur') wilStuur[bi]++;
+      // gladde roeier in C-boot: mag, maar liever niet (tenzij diegene dat niet erg vindt)
+      const glad = people[p].niveau === 'beg' || people[p].niveau === 'erv';
+      if (glad && boats[bi].mat === 'C' && !boats[bi].skiff && !people[p].cOk) {
+        if (people[p].niveau === 'beg') {
+          add(g.cbootBeg, 'cboot', () => naam(p) + ' (beginner glad) zit in C-boot ' + boats[bi].naam);
+        } else {
+          add(g.cboot, 'cboot', () => naam(p) + ' (glad) zit in C-boot ' + boats[bi].naam);
+        }
+      }
+      // liever niet in dit type boot
+      if (people[p].nietIn && people[p].nietIn.includes(boats[bi].type)) {
+        add(g.nietin, 'nietin', () => naam(p) + ' zit liever niet in een ' + boats[bi].type);
+      }
+      if (wil[p] && !wil[p](s)) add(g.voorkeur, 'voorkeur', () => naam(p) + ': voorkeur niet gehaald' + moet);
+      if (boats[bi].skiff && people[p].voorkeur !== 't:skiff') {
+        add(g.skiff, 'skiff', () => naam(p) + ' skifft zonder dat als voorkeur te hebben');
+      }
+    }
+    for (let b = 0; b < boats.length; b++) {
+      // boot met 'gat mag': één lege roeiplek kost g.gat in plaats van een harde regel
+      const metGat = boats[b].gat && cap[b] - cnt[b] === 1;
+      if (cnt[b] > 0 && metGat) {
+        add(g.gat, 'gat', () => boats[b].naam + ' vaart met 1 gat');
+      } else if (cnt[b] > 0 && cnt[b] < cap[b]) {
+        add(w * (cap[b] - cnt[b]), 'regel', () => boats[b].naam + ' is niet vol (' + (cap[b] - cnt[b]) + ' leeg)');
+      }
+      if (cnt[b] > 0 && kan[b] === 0 && (boats[b].sturen === 'boeg' || boats[b].sturen === 'voet')) {
+        const hoe = boats[b].sturen === 'boeg' ? 'vanaf de boeg' : 'met voetstuur';
+        add(w, 'regel', () => 'In ' + boats[b].naam + ' kan niemand ' + hoe + ' sturen');
+      }
+      // flexboot zonder voetsturer en zonder vrijwillige stuur: met stuurman, dus 3 roeiers
+      if (cnt[b] > 0 && boats[b].sturen === 'flex' && kan[b] === 0 && wilStuur[b] === 0) {
+        add(g.flex, 'flex', () => boats[b].naam + ' vaart met stuurman (niemand met voetstuur)');
+      }
+      // hard en rustig in één boot (per boot, niet per persoon)
+      if (hard[b] > 0 && rustig[b] > 0 && !boats[b].skiff) {
+        add(g.tempo, 'tempo', () => 'Hard en rustig samen in ' + boats[b].naam);
+      }
+    }
+    // beginners: maximum per boot, behalve in de beginnersboot (daar wel een ervaren glad bij)
+    const bb = beginnersBoot(beg);
+    for (let b = 0; b < boats.length; b++) {
+      if (b !== bb && beg[b] > maxBeg) {
+        add(w * (beg[b] - maxBeg), 'regel', () => 'Te veel beginners in ' + boats[b].naam);
+      }
+      if (b === bb && beg[b] > maxBeg && erv[b] === 0) {
+        add(w, 'regel', () => 'Geen ervaren gladde roeier in beginnersboot ' + boats[b].naam);
+      }
+    }
+    if (bb >= 0) {
+      for (const [p, b] of begPlek) {
+        if (b !== bb) add(g.oefen, 'oefen', () => naam(p) + ' zit niet in de beginnersboot');
+      }
+    }
+    for (const [a, b] of paren) {
+      if (pos[a] >= 0 && pos[b] >= 0 && slots[pos[a]].b === slots[pos[b]].b) {
+        add(w, 'regel', () => naam(a) + ' en ' + naam(b) + ' zitten samen, dat mag niet');
+      }
+    }
+    // voorkeursboot: leeg terwijl een andere boot van hetzelfde materiaal wel vaart
+    for (let b = 0; b < boats.length; b++) {
+      if (boats[b].gebruik !== 'voorkeur' || cnt[b] > 0) continue;
+      let ander = -1;
+      for (let x = 0; x < boats.length; x++) {
+        const bx = boats[x];
+        if (cnt[x] > 0 && !bx.skiff && bx.mat === boats[b].mat && bx.gebruik !== 'voorkeur') ander = x;
+      }
+      if (ander >= 0) {
+        add(g.voorkeursboot, 'voorkeursboot', () => 'Voorkeursboot ' + boats[b].naam + ' leeg, wel ' + boats[ander].naam + ' gebruikt');
+      }
+    }
+    // groep: iedereen die niet in de boot zit waar de meeste groepsleden zitten
+    for (const gr of groepen) {
+      // boot met de meeste groepsleden zoeken
+      let besteBoot = -1;
+      let meeste = 0;
+      for (const p of gr) {
+        if (pos[p] < 0) continue;
+        const b = slots[pos[p]].b;
+        let n = 0;
+        for (const q of gr) {
+          if (pos[q] >= 0 && slots[pos[q]].b === b) n++;
+        }
+        if (n > meeste) {
+          meeste = n;
+          besteBoot = b;
+        }
+      }
+      for (const p of gr) {
+        if (pos[p] < 0 || slots[pos[p]].b !== besteBoot) {
+          add(g.groep, 'groep', () => naam(p) + ' zit niet bij de rest van de groep');
+        }
+      }
+    }
+    return c;
+  }
+
+  // Boten met een overtreding: iedereen die niet vastgezet is eruit
+  function repareer(pos, vast) {
+    let veranderd = true;
+    while (veranderd) {
+      veranderd = false;
+      const leden = boats.map(() => []);
+      for (let p = 0; p < nP; p++) {
+        if (pos[p] >= 0) leden[slots[pos[p]].b].push(p);
+      }
+      const begAll = leden.map((l, b) => l.filter(p => isBeg(p) && boats[b].mat === 'glad').length);
+      const bb = beginnersBoot(begAll);
+      for (let b = 0; b < boats.length; b++) {
+        const l = leden[b];
+        if (l.length === 0) continue;
+        let fout = l.length < cap[b];
+        if (boats[b].gat && cap[b] - l.length === 1) fout = false;
+        const nBeg = begAll[b];
+        if (b !== bb && nBeg > maxBeg) fout = true;
+        if (b === bb && nBeg > maxBeg && !l.some(p => people[p].niveau === 'erv')) fout = true;
+        if (boats[b].sturen === 'boeg' || boats[b].sturen === 'voet') {
+          if (!l.some(p => slots[pos[p]].r && kanSturen(p, boats[b]))) fout = true;
+        }
+        for (const [x, y] of paren) {
+          if (l.includes(x) && l.includes(y)) fout = true;
+        }
+        if (fout) {
+          for (const p of l) {
+            if (!vast.has(p)) {
+              pos[p] = -1;
+              veranderd = true;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return { boats, people, slots, el, opties, kosten, repareer, kanSturen, HARD };
+}
+
+// Stap 2: zoeken met simulated annealing
+// vast: Map persoon-index -> plaats-index (-1 = kant) die niet mag veranderen
+// schaal: 1 = normaal, 2 = twee keer zo grondig (voor de vergelijking)
+function zoek(m, vast, schaal = 1) {
+  const iters = 1000;
+  const kort = 60 * schaal;   // veel korte zoektochten
+  const lang = 8 * schaal;    // een paar lange zoektochten (vinden andere optima)
+  const kicks = 40 * schaal;  // opdonders vanuit de beste
+  const nP = m.people.length;
+  const nS = m.slots.length;
+
+  // Boten met evenveel plaatsen (geen skiffs): daartussen kan een hele ploeg wisselen
+  const bootSlots = m.boats.map(() => []);
+  m.slots.forEach((sl, si) => bootSlots[sl.b].push(si));
+  const bootParen = [];
+  for (let a = 0; a < m.boats.length; a++) {
+    for (let b = a + 1; b < m.boats.length; b++) {
+      if (m.boats[a].skiff || m.boats[b].skiff) continue;
+      if (bootSlots[a].length === bootSlots[b].length) bootParen.push([a, b]);
+    }
+  }
+  // hele ploeg van boot a en boot b omwisselen; false als dat niet mag
+  // (twee keer wisselen = terug naar het begin)
+  function wisselBoten(pos, occ, a, b) {
+    const A = bootSlots[a];
+    const B = bootSlots[b];
+    for (let i = 0; i < A.length; i++) {
+      const pa = occ[A[i]];
+      const pb = occ[B[i]];
+      if (pa >= 0 && (vast.has(pa) || !m.el[pa][B[i]])) return false;
+      if (pb >= 0 && (vast.has(pb) || !m.el[pb][A[i]])) return false;
+    }
+    for (let i = 0; i < A.length; i++) {
+      const pa = occ[A[i]];
+      const pb = occ[B[i]];
+      occ[A[i]] = pb;
+      occ[B[i]] = pa;
+      if (pa >= 0) pos[pa] = B[i];
+      if (pb >= 0) pos[pb] = A[i];
+    }
+    return true;
+  }
+
+  // Eén annealing-ronde: temperatuur van T0 naar T1, straf harde regels van w0 naar w1
+  function anneal(pos, occ, n, T0, T1, w0, w1) {
+    let T = T0;
+    const factor = Math.pow(T1 / T0, 1 / n);
+    for (let it = 0; it < n; it++) {
+      T *= factor;
+      // af en toe: tussenstand repareren en onthouden als die de beste is
+      if (it % 200 === 0) bewaar(pos);
+      const w = w0 + (w1 - w0) * (it / n);
+      // soms: twee hele ploegen van boot wisselen
+      if (bootParen.length && Math.random() < 0.05) {
+        const [a, b] = bootParen[Math.floor(Math.random() * bootParen.length)];
+        const voor = m.kosten(pos, w, null);
+        if (wisselBoten(pos, occ, a, b)) {
+          const d = m.kosten(pos, w, null) - voor;
+          if (d > 0 && Math.random() >= Math.exp(-d / T)) wisselBoten(pos, occ, a, b);
+        }
+        continue;
+      }
+      const p = Math.floor(Math.random() * nP);
+      if (vast.has(p)) continue;
+      const huidig = m.kosten(pos, w, null);
+      let doel;
+      if (Math.random() < 0.1 || m.opties[p].length === 0) {
+        doel = -1;
+      } else {
+        doel = m.opties[p][Math.floor(Math.random() * m.opties[p].length)];
+      }
+      const oud = pos[p];
+      if (doel === oud) continue;
+      const q = doel >= 0 ? occ[doel] : -1;
+      if (q >= 0 && vast.has(q)) continue;
+      // q schuift naar de oude plek van p (of de kant); mag dat?
+      if (q >= 0 && oud >= 0 && !m.el[q][oud]) continue;
+      pos[p] = doel;
+      if (doel >= 0) occ[doel] = p;
+      if (oud >= 0) occ[oud] = q;
+      if (q >= 0) pos[q] = oud;
+      const nieuw = m.kosten(pos, w, null);
+      const d = nieuw - huidig;
+      if (d > 0 && Math.random() >= Math.exp(-d / T)) {
+        // terugdraaien
+        pos[p] = oud;
+        if (oud >= 0) occ[oud] = p;
+        if (doel >= 0) occ[doel] = q;
+        if (q >= 0) pos[q] = doel;
+      }
+    }
+  }
+  function occVan(pos) {
+    const occ = new Array(nS).fill(-1);
+    pos.forEach((s, p) => { if (s >= 0) occ[s] = p; });
+    return occ;
+  }
+
+  let beste = null;
+  let besteKost = Infinity;
+  // kopie repareren (overtredingen eruit) en onthouden als beste
+  function bewaar(pos) {
+    const kopie = pos.slice();
+    m.repareer(kopie, vast);
+    const k = m.kosten(kopie, HARD, null);
+    if (k < besteKost) {
+      besteKost = k;
+      beste = kopie;
+    }
+  }
+  // Startindeling: eerst wie 'moet', dan voorkeursboten, dan grote boten, skiffs laatst
+  const rang = b => {
+    if (m.boats[b].skiff) return 4;
+    if (m.boats[b].gebruik === 'voorkeur') return 0;
+    if (bootSlots[b].length < 4) return 2;
+    return 1;
+  };
+  function schud(lijst) {
+    for (let i = lijst.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [lijst[i], lijst[j]] = [lijst[j], lijst[i]];
+    }
+    return lijst;
+  }
+  function startIndeling() {
+    const pos = new Array(nP).fill(-1);
+    for (const [p, s] of vast) pos[p] = s;
+    const occ = occVan(pos);
+    const vrij = schud(m.people.map((p, i) => i).filter(i => !vast.has(i)));
+    // 1. mensen met 'moet' op een toegestane lege plek
+    for (const p of vrij) {
+      if (!m.people[p].verplicht) continue;
+      const leeg = schud(m.opties[p].filter(s => occ[s] < 0));
+      if (leeg.length) {
+        pos[p] = leeg[0];
+        occ[leeg[0]] = p;
+      }
+    }
+    // 2. boten vullen: voorkeursboten eerst, skiffs laatst
+    const boten = schud(m.boats.map((b, i) => i)).sort((a, b) => rang(a) - rang(b));
+    for (const b of boten) {
+      for (const s of bootSlots[b]) {
+        if (occ[s] >= 0) continue;
+        const kandidaat = vrij.filter(p => pos[p] < 0 && m.el[p][s]);
+        if (!kandidaat.length) break;
+        const p = kandidaat[Math.floor(Math.random() * kandidaat.length)];
+        pos[p] = s;
+        occ[s] = p;
+      }
+    }
+    return pos;
+  }
+
+  // ronde 1: korte en lange zoektochten, de helft vanuit de startindeling, de helft vanuit leeg
+  for (let r = 0; r < kort + lang; r++) {
+    let pos;
+    if (r % 2 === 0) {
+      pos = startIndeling();
+    } else {
+      pos = new Array(nP).fill(-1);
+      for (const [p, s] of vast) pos[p] = s;
+    }
+    let n = iters;
+    if (r >= kort) n = iters * 10;
+    anneal(pos, occVan(pos), n, 60, 0.5, 30, 1000);
+    bewaar(pos);
+  }
+  // ronde 2: 'opdonders' vanuit de beste: een paar boten leeghalen en wat mensen
+  // verplaatsen, dan opnieuw kort zoeken; bewaar onthoudt alleen verbeteringen
+  for (let k = 0; k < kicks; k++) {
+    const pos = beste.slice();
+    const gebruikt = [];
+    pos.forEach(s => { if (s >= 0 && !gebruikt.includes(m.slots[s].b)) gebruikt.push(m.slots[s].b); });
+    schud(gebruikt);
+    if (k % 2 === 0) {
+      // opdonder A: 1 of 2 boten leeghalen en ~10% van de mensen aan de kant
+      const leeg = gebruikt.slice(0, 1 + Math.floor(Math.random() * 2));
+      for (let p = 0; p < nP; p++) {
+        if (vast.has(p)) continue;
+        if (pos[p] >= 0 && leeg.includes(m.slots[pos[p]].b)) pos[p] = -1;
+        else if (Math.random() < 0.1) pos[p] = -1;
+      }
+    } else {
+      // opdonder B: een ongebruikte boot (geen skiff) vullen met mensen uit andere boten
+      const ongebruikt = m.boats.map((b, i) => i).filter(b => !m.boats[b].skiff && !gebruikt.includes(b));
+      if (ongebruikt.length) {
+        const nieuw = ongebruikt[Math.floor(Math.random() * ongebruikt.length)];
+        const occ = occVan(pos);
+        for (const sl of bootSlots[nieuw]) {
+          const kandidaat = [];
+          for (let p = 0; p < nP; p++) {
+            if (!vast.has(p) && m.el[p][sl] && (pos[p] < 0 || m.slots[pos[p]].b !== nieuw)) kandidaat.push(p);
+          }
+          if (!kandidaat.length) break;
+          const p = kandidaat[Math.floor(Math.random() * kandidaat.length)];
+          if (pos[p] >= 0) occ[pos[p]] = -1;
+          pos[p] = sl;
+          occ[sl] = p;
+        }
+      }
+    }
+    anneal(pos, occVan(pos), iters, 60, 0.5, 30, 1000);
+    bewaar(pos);
+  }
+  // ronde 3: hele ploegen wisselen zolang dat beter wordt 
+  let beter = true;
+  while (beter) {
+    beter = false;
+    for (const [a, b] of bootParen) {
+      const p2 = beste.slice();
+      const occ = occVan(p2);
+      if (!wisselBoten(p2, occ, a, b)) continue;
+      const k = m.kosten(p2, HARD, null);
+      if (k < besteKost) {
+        besteKost = k;
+        beste = p2;
+        beter = true;
+      }
+    }
+  }
+  return beste;
+}
+
+
+// Stap 3: eerst kiezen welke boten varen, dan per keuze indelen.
+// Lastig voor gewoon zoeken: een hele ploeg van kleine boten naar een grote boot verhuizen.
+// Daarom: alle combinaties van boten die qua plaatsen passen, de beste paar uitproberen.
+function zoekSlim(boats, people, opts, vastKeyNaarSlot, schaal = 1) {
+  const m = maakModel(boats, people, opts);
+  const g = Object.assign({}, STANDAARD_GEWICHTEN, opts.gewichten || {});
+  const vastVan = mm => {
+    const v = new Map();
+    for (const [p, key] of vastKeyNaarSlot) {
+      if (key === 'kant') {
+        v.set(p, -1);
+        continue;
+      }
+      const si = mm.slots.findIndex(s => s.key === key);
+      if (si >= 0) v.set(p, si);
+    }
+    return v;
+  };
+  // 1. gewone zoektocht over alle boten
+  let beste = zoek(m, vastVan(m), schaal * 0.6);
+  let besteKost = m.kosten(beste, HARD, null);
+
+  // 2. combinaties van boten
+  const n = people.length;
+  if (boats.length > 16) return { m, pos: beste };
+  const cap = b => b.plaatsen + (b.sturen === 'stuurman' ? 1 : 0);
+  const glad = p => p.niveau === 'beg' || p.niveau === 'erv';
+  const maxBegOpt = opts.maxBeg;
+  const nGlad = people.filter(glad).length;
+  const nSkiff = people.filter(p => p.voorkeur === 't:skiff' || (opts.skiffAan && p.skiff)).length;
+  // tellingen voor de schatting per combinatie
+  const nGladNietOk = people.filter(p => glad(p) && !p.cOk).length;
+  const nErv = people.filter(p => p.niveau === 'erv').length;
+  const nBeg = people.filter(p => p.niveau === 'beg').length;
+  const nAlleenC = people.filter(p => p.niveau === 'nieuw' || (p.niveau === 'C' && !(p.voorkeur || '').startsWith('b:'))).length;
+  const nBoeg = people.filter(p => p.boegstuur).length;
+  const nVoet = people.filter(p => p.voetstuur).length;
+  // boten met vastgezette mensen moeten erin
+  const moetBoot = new Set();
+  for (const [, key] of vastKeyNaarSlot) {
+    if (key === 'kant') continue;
+    const id = key.split(':')[0];
+    const bi = boats.findIndex(b => b.id === id);
+    if (bi >= 0) moetBoot.add(bi);
+  }
+  const keuzes = [];
+  for (let mask = 1; mask < (1 << boats.length); mask++) {
+    let plaatsen = 0;
+    let gaten = 0;
+    let gladPlek = 0;
+    let gladBoten = 0;
+    let boegBoten = 0;
+    let voetBoten = 0;
+    let schatting = 0;
+    let ok = true;
+    for (const b of moetBoot) if (!(mask >> b & 1)) ok = false;
+    if (!ok) continue;
+    for (let b = 0; b < boats.length; b++) {
+      if (!(mask >> b & 1)) continue;
+      const c = cap(boats[b]);
+      plaatsen += c;
+      if (boats[b].gat) gaten++;
+      if (boats[b].mat === 'glad') {
+        gladPlek += c;
+        gladBoten++;
+      }
+      if (boats[b].sturen === 'boeg') boegBoten++;
+      if (boats[b].sturen === 'voet') voetBoten++;
+    }
+    // voorkeursboot niet gekozen terwijl een andere boot van hetzelfde materiaal wel
+    for (let b = 0; b < boats.length; b++) {
+      if (boats[b].gebruik !== 'voorkeur' || (mask >> b & 1)) continue;
+      for (let x = 0; x < boats.length; x++) {
+        if ((mask >> x & 1) && boats[x].mat === boats[b].mat && boats[x].gebruik !== 'voorkeur') {
+          schatting += g.voorkeursboot;
+          break;
+        }
+      }
+    }
+    // past het? (gaten mogen leeg blijven, overige mensen kunnen eventueel skiffen)
+    if (plaatsen - gaten > n) continue;
+    if (plaatsen + nSkiff < n) continue;
+    if (gladPlek > nGlad + nSkiff) continue;
+    // C-roeiers en beginners zonder proef moeten in C-boten passen
+    if (nAlleenC > plaatsen - gladPlek + nSkiff) continue;
+    // gladde plaatsen die niet door beginners gevuld mogen worden, vragen ervaren roeiers
+    if (!opts.begSamen && gladPlek - Math.min(nBeg, gladBoten * maxBegOpt) > nErv) continue;
+    // genoeg mensen die boeg- of voetstuur kunnen?
+    if (boegBoten > nBoeg || voetBoten > nVoet) continue;
+    schatting += Math.max(0, plaatsen - n) * g.gat;
+    // gladde roeiers (zonder 'C-boot ok') die niet in gladde boten passen, komen in een C-boot
+    schatting += Math.max(0, nGladNietOk - gladPlek) * g.cboot;
+    keuzes.push({ mask, schatting });
+  }
+  keuzes.sort((a, b) => a.schatting - b.schatting);
+  const aantal = Math.min(8, keuzes.length);
+  const sleutelNaarSlot = new Map(m.slots.map((s, i) => [s.key, i]));
+  for (let k = 0; k < aantal; k++) {
+    const gekozen = boats.filter((b, i) => keuzes[k].mask >> i & 1);
+    const sub = maakModel(gekozen, people, opts);
+    const subPos = zoek(sub, vastVan(sub), schaal * 0.15);
+    // terug naar de plaatsen van het volledige model
+    const pos = subPos.map(s => (s < 0 ? -1 : sleutelNaarSlot.get(sub.slots[s].key)));
+    const kost = m.kosten(pos, HARD, null);
+    if (kost < besteKost) {
+      besteKost = kost;
+      beste = pos;
+    }
+  }
+  return { m, pos: beste };
+}
+
+
+</script>
+<script>
+{
+const KEY = 'roeiindeling-v1';
+const NIV = { nieuw: 'Beginner (geen proef)', C: 'C-roeier', beg: 'Beginner glad', erv: 'Ervaren glad' };
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function voorbeeld() {
+  const boten = [
+    ['Zeemeeuw', 'C4+', 'C', 4, 'stuurman', false], ['Reiger', 'C4+', 'C', 4, 'stuurman', false],
+    ['Spreeuw', 'C4', 'C', 4, 'flex', true], ['Albatros', '4+', 'glad', 4, 'stuurman', false],
+    ['Fuut', '2-', 'glad', 2, 'boeg', false], ['Kievit', '2x', 'glad', 2, 'boeg', false]
+  ].map(([naam, type, mat, plaatsen, sturen, reserve]) => ({ id: uid(), naam, type, mat, plaatsen, sturen, gebruik: reserve ? 'reserve' : 'normaal', vandaag: true }));
+  // naam, niveau, boegstuur, voetstuur, skiff
+  const leden = [
+    ['Anna', 'C', false, true, false], ['Bram', 'C', false, false, false], ['Carla', 'C', false, true, true], ['Daan', 'nieuw', false, false, false],
+    ['Eva', 'C', false, false, false], ['Floor', 'beg', false, false, false], ['Gijs', 'beg', false, false, false], ['Hanneke', 'erv', true, true, true],
+    ['Ilse', 'erv', false, false, true], ['Joost', 'erv', true, false, false], ['Karin', 'erv', false, false, false], ['Lars', 'erv', true, false, true],
+    ['Mila', 'erv', false, false, false], ['Noor', 'erv', false, false, true], ['Okke', 'erv', false, false, false], ['Pien', 'erv', true, false, true]
+  ].map(([naam, niveau, boegstuur, voetstuur, skiff]) => ({ id: uid(), naam, niveau, boegstuur, voetstuur, skiff, aanwezig: true, voorkeur: '' }));
+  leden[14].voorkeur = 'stuur';
+  leden[15].voorkeur = 't:skiff';
+  return { boten, leden, maxBeg: 1, nietSamen: [[leden[9].id, leden[10].id]], skiffAan: false, winter2x: true, voorbeeld: true };
+}
+function load() {
+  try {
+    const t = localStorage.getItem(KEY);
+    if (t) return JSON.parse(t);
+  } catch (e) {}
+  // nieuw: begint met de boten van de vereniging, zonder leden
+  return {"boten": [{"id": "x46aca5", "naam": "Botaurus", "type": "4x+", "mat": "glad", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}, {"id": "6jyr924", "naam": "Zwaan", "type": "4x+", "mat": "glad", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}, {"id": "1uji5ez", "naam": "C-Falk", "type": "C4x+", "mat": "C", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal", "gat": true}, {"id": "v99pmum", "naam": "Tureluur", "type": "C4x+", "mat": "C", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal", "gat": true}, {"id": "8k2ab4s", "naam": "Stormvogel", "type": "C3x+", "mat": "C", "plaatsen": 3, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}, {"id": "y534zot", "naam": "Mooievaart", "type": "C4x+", "mat": "C", "plaatsen": 5, "sturen": "flex", "vandaag": true, "gebruik": "normaal", "gat": true}, {"id": "0ppfxmu", "naam": "Kemphen", "type": "C2x+", "mat": "C", "plaatsen": 3, "sturen": "flex", "vandaag": true, "gebruik": "normaal"}, {"id": "th2esxk", "naam": "Rietgors", "type": "C4x+", "mat": "C", "plaatsen": 4, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal", "gat": true}, {"id": "cao8x0e", "naam": "Bonte Piet", "type": "C2x+", "mat": "C", "plaatsen": 3, "sturen": "flex", "vandaag": true, "gebruik": "normaal"}, {"id": "l1yfku9", "naam": "Fuut", "type": "C2x+", "mat": "C", "plaatsen": 2, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}, {"id": "krnicp4", "naam": "Crex Crex", "type": "2x", "mat": "glad", "plaatsen": 2, "sturen": "boeg", "vandaag": true, "gebruik": "normaal"}, {"id": "4dhy0bf", "naam": "Pica Pica", "type": "2x", "mat": "glad", "plaatsen": 2, "sturen": "boeg", "vandaag": true, "gebruik": "normaal"}, {"id": "rs303wv", "naam": "Duiker", "type": "C2x+", "mat": "C", "plaatsen": 2, "sturen": "stuurman", "vandaag": true, "gebruik": "normaal"}], "leden": [], "maxBeg": 1, "nietSamen": [], "groepen": [], "skiffAan": false, "winter2x": false, "voorbeeld": false};
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+// oudere gegevens aanvullen met nieuwe velden
+function normaliseer() {
+  S.boten.forEach(b => {
+    if (!b.sturen) {
+      if (b.stuur) {
+        b.sturen = 'stuurman';
+      } else if (b.plaatsen === 1) {
+        b.sturen = 'geen';
+      } else if (b.mat === 'glad') {
+        b.sturen = 'boeg';
+      } else {
+        b.sturen = 'voet';
+      }
+    }
+    // geen reserveboten meer; voorkeur wordt bij de indeling gekozen
+    if (!b.gebruik || b.gebruik === 'reserve') b.gebruik = 'normaal';
+  });
+  S.leden.forEach(p => {
+    if (p.boegstuur === undefined) p.boegstuur = false;
+    if (p.voetstuur === undefined) p.voetstuur = false;
+    if (p.skiff === undefined) p.skiff = false;
+    if (p.cOk === undefined) p.cOk = false;
+  });
+  if (S.skiffAan === undefined) S.skiffAan = false;
+  if (S.winter2x === undefined) S.winter2x = true;
+  if (!S.groepen) S.groepen = [];
+}
+let S = load();
+normaliseer();
+// browser vragen de gegevens blijvend te bewaren (de browser beslist zelf)
+try {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+} catch (e) {}
+let laatste = null;
+
+const naamVan = id => (S.leden.find(p => p.id === id) || {}).naam || '?';
+const opt = (v, t, sel) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`;
+
+// ---------- Tab: Indeling ----------
+const GEW_LABEL = {
+  voorkeur: 'Voorkeur niet gehaald', cboot: 'Ervaren glad in C-boot', cbootBeg: 'Beginner glad in C-boot', groep: 'Groepslid niet bij groep',
+  tempo: 'Hard en rustig in één boot', voorkeursboot: 'Voorkeursboot leeg',
+  flex: 'Flexboot met stuurman', oefen: 'Beginner buiten oefenboot',
+  skiff: 'Skiff zonder voorkeur', gat: 'Boot vaart met 1 gat', nietin: 'Iemand in een type dat hij liever niet wil'
+};
+function renderGewichten() {
+  const g = Object.assign({}, STANDAARD_GEWICHTEN, S.gewichten || {});
+  $('#gew').innerHTML = Object.keys(GEW_LABEL).map(k => `
+    <label class="row" style="justify-content:space-between;padding:3px 0;font-size:14px">${GEW_LABEL[k]}
+      <input type="number" min="0" data-gew="${k}" value="${g[k]}" style="width:80px;min-height:36px"></label>`).join('');
+}
+// na wijzigen strafpunten: huidige indeling opnieuw scoren (als aanwezigen en boten gelijk zijn)
+function verversModel() {
+  if (!laatste) return;
+  const m2 = bouwModel();
+  const m1 = laatste.m;
+  let zelfde = m2.people.length === m1.people.length && m2.slots.length === m1.slots.length;
+  if (zelfde) zelfde = m2.people.every((p, i) => p.id === m1.people[i].id);
+  if (zelfde) zelfde = m2.slots.every((sl, i) => sl.key === m1.slots[i].key);
+  if (zelfde) {
+    laatste.m = m2;
+    $('#vergelijk').innerHTML = '';
+    renderUit();
+  }
+}
+$('#gew').addEventListener('change', e => {
+  if (!e.target.dataset.gew) return;
+  if (!S.gewichten) S.gewichten = {};
+  S.gewichten[e.target.dataset.gew] = Math.max(0, parseFloat(e.target.value) || 0);
+  save();
+  verversModel();
+});
+$('#gewMaak').onclick = () => { $('#maak').click(); };
+$('#gewReset').onclick = () => {
+  S.gewichten = {};
+  save(); renderGewichten();
+  verversModel();
+};
+function renderDag() {
+  renderGewichten();
+  $('#begSamen').checked = !!S.begSamen;
+  const types = [...new Set(S.boten.map(b => b.type).filter(Boolean).concat(['skiff']))];
+  if (!S.leden.length) {
+    $('#pres').innerHTML = '<p class="mute">Nog geen leden. Voeg ze toe onder Leden, of laad daar een bestand.</p>';
+  }
+  if (S.leden.length) $('#pres').innerHTML = S.leden.map(p => `
+    <div class="pres" data-id="${p.id}">
+      <input type="checkbox" data-pres id="pr-${p.id}"${p.aanwezig ? ' checked' : ''}>
+      <label for="pr-${p.id}">${esc(p.naam)} <span class="tag">${esc(NIV[p.niveau])}</span></label>
+      <select data-pref aria-label="Voorkeur ${esc(p.naam)}">
+        ${opt('', 'Geen voorkeur', p.voorkeur)}
+        ${opt('stuur', 'Wil sturen', p.voorkeur)}
+        <optgroup label="Type">${types.map(t => opt('t:' + t, t, p.voorkeur)).join('')}</optgroup>
+        <optgroup label="Boot">${S.boten.map(b => opt('b:' + b.id, b.naam, p.voorkeur)).join('')}</optgroup>
+      </select>
+      <label class="tag" title="Voorkeur is verplicht"><input type="checkbox" data-moet${p.verplicht && p.voorkeur ? ' checked' : ''}${p.voorkeur ? '' : ' disabled'}> moet</label>
+    </div>`).join('');
+  $('#oefen').innerHTML = opt('', 'Geen', S.oefen || '') +
+    S.boten.filter(b => b.mat === 'glad').map(b => opt(b.id, b.naam, S.oefen || '')).join('');
+  $('#vandaag').innerHTML = S.boten.map(b =>
+    `<span class="bootchip"><label><input type="checkbox" data-vandaag="${b.id}"${b.vandaag ? ' checked' : ''}> ${esc(b.naam)}</label><label class="vk" title="Voorkeursboot: wordt eerder gevuld dan andere boten van hetzelfde materiaal"><input type="checkbox" data-vk="${b.id}"${b.gebruik === 'voorkeur' ? ' checked' : ''}> voorkeur</label></span>`).join('');
+  telling();
+  $('#vb').hidden = !S.voorbeeld;
+}
+function telling() {
+  const n = S.leden.filter(p => p.aanwezig).length;
+  const pl = S.boten.filter(b => b.vandaag).reduce((s, b) => s + b.plaatsen + (b.sturen === 'stuurman' ? 1 : 0), 0);
+  $('#telling').textContent = `${n} aanwezig · ${pl} plaatsen`;
+}
+$('#pres').addEventListener('change', e => {
+  const p = S.leden.find(x => x.id === e.target.closest('.pres').dataset.id);
+  if (e.target.matches('[data-pres]')) p.aanwezig = e.target.checked;
+  if (e.target.matches('[data-pref]')) {
+    p.voorkeur = e.target.value;
+    // voorkeur weg: 'moet' ook uit
+    const moet = e.target.closest('.pres').querySelector('[data-moet]');
+    if (!p.voorkeur) {
+      p.verplicht = false;
+      moet.checked = false;
+      moet.disabled = true;
+    } else {
+      moet.disabled = false;
+    }
+    // een vastgezette plek van deze persoon vervalt bij een nieuwe voorkeur
+    vastKeys.delete(p.id);
+  }
+  if (e.target.matches('[data-moet]')) p.verplicht = e.target.checked;
+  save(); telling();
+});
+$('#vandaag').addEventListener('change', e => {
+  if (e.target.dataset.vk) {
+    // voorkeursboot aan/uit
+    const b = S.boten.find(x => x.id === e.target.dataset.vk);
+    if (e.target.checked) {
+      b.gebruik = 'voorkeur';
+    } else {
+      b.gebruik = 'normaal';
+    }
+    save();
+    return;
+  }
+  const b = S.boten.find(x => x.id === e.target.dataset.vandaag);
+  b.vandaag = e.target.checked;
+  save(); telling();
+});
+// ---------- Aanwezigen uit afspreken.nl ----------
+// regels zoals "Jan kan op zaterdag 12 december" of "Jan kan niet op zaterdag 12 december"
+function leesAfspreken(tekst) {
+  const datums = [];
+  const per = {};
+  tekst.split(/[\t\n\r]+/).forEach(r => {
+    const mt = r.trim().match(/^(.+?) kan (niet )?op (.+?)\s*$/);
+    if (!mt) return;
+    const naam = mt[1].trim();
+    const datum = mt[3].trim();
+    if (!per[datum]) {
+      per[datum] = { ja: [], nee: [] };
+      datums.push(datum);
+    }
+    if (mt[2]) {
+      per[datum].nee.push(naam);
+    } else {
+      per[datum].ja.push(naam);
+    }
+  });
+  return { datums, per };
+}
+// naam opknippen in kleine letters, zonder accenten; 'PienJansen' wordt 'pien jansen'
+function naamDelen(t) {
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+}
+// welk lid hoort bij een naam van afspreken.nl? geeft een lijst (leeg = niet gevonden, >1 = twijfel)
+function zoekLid(afNaam) {
+  const af = naamDelen(afNaam);
+  const afSamen = af.join('');
+  let beste = [];
+  let besteScore = 0;
+  let besteLen = 0;
+  S.leden.forEach(l => {
+    const ln = naamDelen(l.naam);
+    if (!ln.length) return;
+    const lnSamen = ln.join('');
+    let score = 0;
+    if (afSamen === lnSamen) {
+      score = 3; // precies gelijk
+    } else if (af[0] === ln[0] && ln.slice(1).every((t, i) => af[i + 1] && af[i + 1].startsWith(t))) {
+      score = 2; // zelfde voornaam, rest past ('Naam A' bij 'Naam Achternaam')
+    } else if (afSamen.startsWith(lnSamen)) {
+      score = 1; // aan elkaar geschreven ('pienjansen' bij 'Pien')
+    }
+    if (!score) return;
+    if (score > besteScore || (score === besteScore && lnSamen.length > besteLen)) {
+      beste = [l];
+      besteScore = score;
+      besteLen = lnSamen.length;
+    } else if (score === besteScore && lnSamen.length === besteLen) {
+      beste.push(l);
+    }
+  });
+  return beste;
+}
+const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+function datumVan(t) {
+  const mt = t.toLowerCase().match(/(\d{1,2})\s+([a-z]+)/);
+  if (!mt) return null;
+  const mi = MAANDEN.indexOf(mt[2]);
+  if (mi < 0) return null;
+  const nu = new Date();
+  const d = new Date(nu.getFullYear(), mi, +mt[1]);
+  // datum ver in het verleden: dan is het volgend jaar
+  if (d < new Date(nu.getFullYear(), nu.getMonth() - 6, 1)) d.setFullYear(d.getFullYear() + 1);
+  return d;
+}
+let afGegevens = null;
+$('#afTxt').addEventListener('input', () => {
+  afGegevens = leesAfspreken($('#afTxt').value);
+  const vandaag = new Date();
+  vandaag.setHours(0, 0, 0, 0);
+  let standaard = afGegevens.datums.find(d => {
+    const dd = datumVan(d);
+    return dd && dd >= vandaag;
+  });
+  if (!standaard) standaard = afGegevens.datums[afGegevens.datums.length - 1];
+  $('#afDatum').innerHTML = afGegevens.datums.map(d => opt(d, d, standaard)).join('');
+  if (afGegevens.datums.length) {
+    $('#afMsg').textContent = afGegevens.datums.length + ' datum(s) gevonden.';
+  } else {
+    $('#afMsg').textContent = 'Geen regels als "naam kan op …" gevonden.';
+  }
+});
+$('#afNeem').onclick = () => {
+  if (!afGegevens || !afGegevens.datums.length) return;
+  const datum = $('#afDatum').value;
+  const ja = afGegevens.per[datum].ja;
+  const aanwezig = new Set();
+  const onbekend = [];
+  const twijfel = [];
+  ja.forEach(n => {
+    const gevonden = zoekLid(n);
+    if (gevonden.length === 1) {
+      aanwezig.add(gevonden[0].id);
+    } else if (gevonden.length === 0) {
+      onbekend.push(n);
+    } else {
+      twijfel.push(n + ' (' + gevonden.map(l => l.naam).join(' of ') + ')');
+    }
+  });
+  S.leden.forEach(p => { p.aanwezig = aanwezig.has(p.id); });
+  save(); renderDag();
+  let tekst = `${datum}: ${aanwezig.size} van ${ja.length} aanmeldingen aangevinkt.`;
+  if (onbekend.length) tekst += ' Niet gevonden: ' + onbekend.join(', ') + '.';
+  if (twijfel.length) tekst += ' Twijfel, zelf aanvinken: ' + twijfel.join(', ') + '.';
+  $('#afMsg').textContent = tekst;
+};
+$('#begSamen').onchange = e => { S.begSamen = e.target.checked; save(); };
+$('#oefen').onchange = e => { S.oefen = e.target.value; save(); };
+$('#alle').onclick = () => { S.leden.forEach(p => p.aanwezig = true); save(); renderDag(); };
+$('#niemand').onclick = () => { S.leden.forEach(p => p.aanwezig = false); save(); renderDag(); };
+
+// ---------- Indeling maken, slepen, vergelijken ----------
+let vastKeys = new Map(); // persoon-id -> plaats-key of 'kant' (handmatig vastgezet)
+let gekozen = -1;         // aangetikte persoon (tikken in plaats van slepen)
+
+function invoer() {
+  const boats = S.boten.filter(b => b.vandaag);
+  const people = S.leden.filter(p => p.aanwezig);
+  const opts = {
+    maxBeg: S.maxBeg, pairs: S.nietSamen, oefen: S.oefen || '', groepen: S.groepen || [],
+    skiffAan: S.skiffAan, winter2x: S.winter2x, gewichten: {}, begSamen: !!S.begSamen
+  };
+  return { boats, people, opts };
+}
+function bouwModel() {
+  const { boats, people, opts } = invoer();
+  return maakModel(boats, people, opts);
+}
+// vastgezette plaatsen als persoon-index -> plaats-key (of 'kant')
+function vastSleutels(people) {
+  const v = new Map();
+  people.forEach((p, pi) => {
+    if (vastKeys.has(p.id)) v.set(pi, vastKeys.get(p.id));
+  });
+  return v;
+}
+// vastgezette plaatsen omzetten naar indexen in dit model
+function vastVoor(m) {
+  const v = new Map();
+  m.people.forEach((p, pi) => {
+    const k = vastKeys.get(p.id);
+    if (k === undefined) return;
+    if (k === 'kant') {
+      v.set(pi, -1);
+      return;
+    }
+    const si = m.slots.findIndex(s => s.key === k);
+    if (si >= 0) v.set(pi, si);
+  });
+  return v;
+}
+function waar(m, s) {
+  if (s < 0) return 'kant';
+  return m.boats[m.slots[s].b].naam;
+}
+
+$('#maak').onclick = () => {
+  const { boats, people, opts } = invoer();
+  if (!people.length || !boats.length) {
+    $('#uit').innerHTML = '<div class="leeg">Vink minstens één persoon en één boot aan.</div>';
+    return;
+  }
+  laatste = zoekSlim(boats, people, opts, vastSleutels(people));
+  gekozen = -1;
+  $('#vergelijk').innerHTML = '';
+  renderUit();
+};
+
+function renderUit() {
+  const { m, pos } = laatste;
+  const occ = new Array(m.slots.length).fill(-1);
+  pos.forEach((s, p) => { if (s >= 0) occ[s] = p; });
+  const letop = [];
+  // wie stuurt: bij boeg-/voetstuur de eerste die het kan, bij stuurman wie dat als voorkeur heeft
+  const stuurTag = {};
+  m.boats.forEach((b, bi) => {
+    const inBoot = [];
+    m.slots.forEach((sl, si) => { if (sl.b === bi && occ[si] >= 0) inBoot.push(occ[si]); });
+    if (b.sturen === 'boeg' || b.sturen === 'voet') {
+      const st = inBoot.find(p => m.kanSturen(p, b));
+      if (st !== undefined) stuurTag[st] = b.sturen === 'boeg' ? 'stuurt vanaf boeg' : 'voetstuur';
+    } else if (b.sturen === 'flex' && inBoot.length) {
+      // voetstuur alleen tonen als niemand graag stuurt en iemand kan voetsturen
+      const wil = inBoot.find(p => m.people[p].voorkeur === 'stuur');
+      const voet = inBoot.find(p => m.kanSturen(p, b));
+      if (wil === undefined && voet !== undefined) stuurTag[voet] = 'voetstuur';
+    }
+  });
+  // vrije wissels: met wie kan de gekozen persoon ruilen zonder dat de score verandert?
+  const vrij = new Set();
+  if (gekozen >= 0) {
+    const basis = m.kosten(pos, m.HARD, null);
+    for (let q = 0; q < pos.length; q++) {
+      if (q === gekozen || pos[q] === pos[gekozen]) continue;
+      if (pos[q] >= 0 && pos[gekozen] >= 0 && m.slots[pos[q]].b === m.slots[pos[gekozen]].b) continue;
+      const p2 = pos.slice();
+      p2[q] = pos[gekozen];
+      p2[gekozen] = pos[q];
+      if (m.kosten(p2, m.HARD, null) === basis) vrij.add(q);
+    }
+  }
+  const SLOT = '<svg class="slot" viewBox="0 0 12 12" aria-label="vast"><path d="M3 5V3.5a3 3 0 0 1 6 0V5h1v7H2V5h1zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0V5z"/></svg>';
+  const chip = pi => {
+    const p = m.people[pi];
+    const s = pos[pi];
+    let rood = false;
+    if (s >= 0 && m.slots[s].r && m.boats[m.slots[s].b].mat !== 'C') {
+      if (p.niveau === 'C' || p.niveau === 'nieuw') {
+        rood = true;
+        letop.push(`${p.naam} (${NIV[p.niveau]}) zit in gladde boot ${m.boats[m.slots[s].b].naam}`);
+      }
+    }
+    let cls = 'chip';
+    if (vastKeys.has(p.id)) cls += ' vast';
+    if (rood) cls += ' rood';
+    if (pi === gekozen) cls += ' gekozen';
+    if (vrij.has(pi)) cls += ' vrij';
+    let tag = '';
+    if (p.niveau === 'beg') tag += ' <span class="tag">(beginner glad)</span>';
+    if (p.niveau === 'nieuw') tag += ' <span class="tag">(geen proef)</span>';
+    if (rood && p.niveau === 'C') tag += ' <span class="tag">(C-roeier)</span>';
+    if (stuurTag[pi]) tag += ` <span class="tag"><b>(${stuurTag[pi]})</b></span>`;
+    const slotje = vastKeys.has(p.id) ? SLOT : '';
+    return `<span class="${cls}" draggable="true" data-p="${pi}">${esc(p.naam)}${tag}${slotje}</span>`;
+  };
+  const plek = si => {
+    let inhoud = '<span class="leegplek">leeg</span>';
+    if (occ[si] >= 0) inhoud = chip(occ[si]);
+    return `<span class="plek" data-s="${si}">${inhoud}</span>`;
+  };
+  let h = '';
+  if (gekozen >= 0) {
+    const naam = esc(m.people[gekozen].naam);
+    if (wisselModus) {
+      h += `<div class="note keuzebalk"><b>Wissel ${naam}:</b> klik op de naam waarmee ${naam} moet wisselen. <button id="wisselStop">Annuleer</button></div>`;
+    } else {
+      const isVast = vastKeys.has(m.people[gekozen].id);
+      h += `<div class="note keuzebalk"><b>${naam}</b> gekozen. <button id="wisselStart">Wissel met…</button> <button id="vastKnop">${isVast ? 'Maak los' : 'Zet vast'}</button> <button id="wisselStop">Annuleer</button></div>`;
+    }
+  }
+  h += '<div class="boats">';
+  const STUREN = { stuurman: 'stuurman', boeg: 'boegstuur', voet: 'voetstuur', flex: 'voetstuur of stuurman', geen: '' };
+  m.boats.forEach((b, bi) => {
+    if (b.skiff) return;
+    const mijn = m.slots.map((s, si) => si).filter(si => m.slots[si].b === bi);
+    const leeg = mijn.every(si => occ[si] < 0);
+    const bezet = mijn.filter(si => occ[si] >= 0).map(si => occ[si]);
+    const allesVast = bezet.length > 0 && bezet.every(p => vastKeys.has(m.people[p].id));
+    let info = esc(b.type);
+    if (STUREN[b.sturen]) info += ' · ' + STUREN[b.sturen];
+    if (b.gebruik === 'voorkeur') info += ' · voorkeursboot';
+    if (b.id === S.oefen) info += ' · oefenboot';
+    let knop = '';
+    if (bezet.length) knop = `<button class="bootslot" data-bootvast="${bi}">${allesVast ? 'Maak los' : 'Zet vast'}</button>`;
+    h += `<div class="boot${b.mat === 'glad' ? ' glad' : ''}${leeg ? ' ongebruikt' : ''}${allesVast ? ' vastboot' : ''}">
+      <h3>${esc(b.naam)} <span>${info}</span>${knop}</h3>
+      <ol>${mijn.map(si => `<li>${plek(si)}</li>`).join('')}</ol>
+    </div>`;
+  });
+  // alle skiffs samen: de gebruikte plus één lege plek om naartoe te slepen
+  const skiffPlekken = m.slots.map((sl, si) => si).filter(si => m.boats[m.slots[si].b].skiff);
+  const gebruikteSkiffs = skiffPlekken.filter(si => occ[si] >= 0);
+  const legeSkiff = skiffPlekken.find(si => occ[si] < 0);
+  let skiffLijst = gebruikteSkiffs.map(si => `<li>${plek(si)}</li>`).join('');
+  if (legeSkiff !== undefined) skiffLijst += `<li>${plek(legeSkiff)}</li>`;
+  h += `<div class="boot${gebruikteSkiffs.length ? '' : ' ongebruikt'}">
+      <h3>Skiffs <span>${S.skiffAan ? 'toegestaan' : 'alleen op voorkeur'}</span></h3>
+      <ul style="margin:10px 0 0;padding-left:22px">${skiffLijst}</ul>
+    </div>`;
+  h += '</div>';
+  const kant = m.people.map((p, pi) => pi).filter(pi => pos[pi] < 0);
+  let kantTekst = '<span class="mute">niemand</span>';
+  if (kant.length) kantTekst = kant.map(chip).join(' ');
+  h += `<div class="note plek kant${kant.length ? ' bad' : ''}" data-s="-1"><b>Niet ingedeeld:</b> ${kantTekst}</div>`;
+  // meldingen uit de strafscore
+  const log = [];
+  m.kosten(pos, m.HARD, log);
+  const regels = log.filter(x => x.soort === 'regel').map(x => x.tekst);
+  const gemist = log.filter(x => x.soort === 'voorkeur').map(x => x.tekst);
+  if (regels.length) h += `<div class="note bad"><b>Klopt niet:</b> ${regels.map(esc).join('; ')}.</div>`;
+  if (letop.length) h += `<div class="note bad"><b>Let op:</b> ${letop.map(esc).join('; ')}.</div>`;
+  if (gemist.length) h += `<div class="note"><b>Voorkeur:</b> ${gemist.map(esc).join('; ')}.</div>`;
+  // overige (zachte) strafpunten, zodat je ziet waarom het programma iets koos
+  const overig = log.filter(x => x.pt > 0 && x.soort !== 'regel' && x.soort !== 'voorkeur' && x.soort !== 'kant');
+  if (overig.length) h += `<div class="note" style="font-size:14px"><b>Aandachtspunten:</b> ${overig.map(x => esc(x.tekst)).join('; ')}.</div>`;
+  h += '<p class="mute" style="font-size:13px">Klik op een naam: namen met een groene achtergrond kunnen vrij met die persoon wisselen (de indeling blijft even goed). Klik daarna op een lege plek of op Niet ingedeeld om te verplaatsen; wisselen met een andere naam: slepen, of de knop Wissel met… (handig op de telefoon). Vastzetten of losmaken: klik op de naam en dan op Zet vast / Maak los (of dubbelklik op de naam; Zet vast bij een boot doet de hele ploeg). Verplaatste namen staan ook vast. Maak indeling vult dan alleen de rest aan.</p>';
+  $('#uit').innerHTML = h;
+  $('#kopie').hidden = false;
+  $('#vergBtn').hidden = true;
+  $('#los').hidden = vastKeys.size === 0;
+}
+
+function plaats(p, s) {
+  const { m, pos } = laatste;
+  const oud = pos[p];
+  gekozen = -1;
+  if (s !== oud) {
+    if (s >= 0) {
+      const q = pos.indexOf(s);
+      if (q >= 0) {
+        // wisselen: q gaat naar de oude plek van p
+        pos[q] = oud;
+        if (vastKeys.has(m.people[q].id)) {
+          vastKeys.set(m.people[q].id, oud >= 0 ? m.slots[oud].key : 'kant');
+        }
+      }
+    }
+    pos[p] = s;
+    vastKeys.set(m.people[p].id, s >= 0 ? m.slots[s].key : 'kant');
+    $('#vergelijk').innerHTML = '';
+  }
+  renderUit();
+}
+$('#uit').addEventListener('dragstart', e => {
+  const c = e.target.closest('.chip');
+  if (c) e.dataTransfer.setData('text/plain', c.dataset.p);
+});
+$('#uit').addEventListener('dragover', e => {
+  if (e.target.closest('.plek')) e.preventDefault();
+});
+$('#uit').addEventListener('drop', e => {
+  const pl = e.target.closest('.plek');
+  if (!pl) return;
+  e.preventDefault();
+  plaats(+e.dataTransfer.getData('text/plain'), +pl.dataset.s);
+});
+let laatsteKlik = { p: -1, t: 0 };
+let wisselModus = false; // na 'Wissel met…': volgende klik op een naam = wisselen
+function wisselVast(pi) {
+  const { m, pos } = laatste;
+  const id = m.people[pi].id;
+  if (vastKeys.has(id)) {
+    vastKeys.delete(id);
+  } else {
+    vastKeys.set(id, pos[pi] >= 0 ? m.slots[pos[pi]].key : 'kant');
+  }
+}
+$('#uit').addEventListener('click', e => {
+  if (!laatste) return;
+  // knop 'Zet vast' / 'Maak los' bij een boot
+  const bk = e.target.closest('[data-bootvast]');
+  if (bk) {
+    const { m, pos } = laatste;
+    const bi = +bk.dataset.bootvast;
+    const inBoot = [];
+    pos.forEach((s, p) => { if (s >= 0 && m.slots[s].b === bi) inBoot.push(p); });
+    const allesVast = inBoot.every(p => vastKeys.has(m.people[p].id));
+    inBoot.forEach(p => {
+      if (allesVast) {
+        vastKeys.delete(m.people[p].id);
+      } else {
+        vastKeys.set(m.people[p].id, m.slots[pos[p]].key);
+      }
+    });
+    gekozen = -1;
+    renderUit();
+    return;
+  }
+  // knoppen in de keuzebalk
+  if (e.target.id === 'wisselStart') {
+    wisselModus = true;
+    renderUit();
+    return;
+  }
+  if (e.target.id === 'vastKnop') {
+    wisselVast(gekozen);
+    gekozen = -1;
+    renderUit();
+    return;
+  }
+  if (e.target.id === 'wisselStop') {
+    wisselModus = false;
+    gekozen = -1;
+    renderUit();
+    return;
+  }
+  const c = e.target.closest('.chip');
+  const pl = e.target.closest('.plek');
+  // in wisselmodus: klik op een andere naam = wisselen
+  if (wisselModus && c && gekozen >= 0 && +c.dataset.p !== gekozen) {
+    wisselModus = false;
+    const q = +c.dataset.p;
+    if (laatste.pos[q] >= 0) {
+      plaats(gekozen, laatste.pos[q]);
+    } else {
+      // de ander staat aan de kant: die neemt de plek van de gekozen persoon over
+      plaats(q, laatste.pos[gekozen]);
+    }
+    return;
+  }
+  // dubbelklik (twee keer snel op dezelfde naam): vastzetten of losmaken
+  if (c) {
+    const pi = +c.dataset.p;
+    const nu = Date.now();
+    if (laatsteKlik.p === pi && nu - laatsteKlik.t < 500) {
+      laatsteKlik = { p: -1, t: 0 };
+      wisselVast(pi);
+      gekozen = -1;
+      renderUit();
+      return;
+    }
+    laatsteKlik = { p: pi, t: nu };
+    // klik op een (andere) naam: die naam kiezen en zijn vrije wissels tonen
+    wisselModus = false;
+    if (pi !== gekozen) {
+      gekozen = pi;
+    } else {
+      gekozen = -1;
+    }
+    renderUit();
+    return;
+  }
+  // klik op een lege plek of op 'Niet ingedeeld': gekozen naam daarheen verplaatsen
+  if (gekozen >= 0 && pl) {
+    plaats(gekozen, +pl.dataset.s);
+    return;
+  }
+  gekozen = -1;
+  renderUit();
+});
+$('#los').onclick = () => {
+  vastKeys.clear();
+  renderUit();
+};
+
+$('#kopie').onclick = async () => {
+  const { m, pos } = laatste;
+  const regels = [];
+  const skiffers = [];
+  m.boats.forEach((b, bi) => {
+    const namen = [];
+    pos.forEach((s, p) => {
+      if (s >= 0 && m.slots[s].b === bi) {
+        let n = m.people[p].naam;
+        namen.push(n);
+      }
+    });
+    if (!namen.length) return;
+    if (b.skiff) {
+      skiffers.push(namen[0]);
+    } else {
+      regels.push(`${b.naam} (${b.type}): ${namen.join(', ')}`);
+    }
+  });
+  if (skiffers.length) regels.push('Skiff: ' + skiffers.join(', '));
+  const kant = m.people.filter((p, pi) => pos[pi] < 0).map(p => p.naam);
+  if (kant.length) regels.push('Niet ingedeeld: ' + kant.join(', '));
+  try {
+    await navigator.clipboard.writeText(regels.join('\n'));
+    $('#kopie').textContent = 'Gekopieerd';
+  } catch (e) {
+    $('#kopie').textContent = 'Kopiëren lukte niet';
+  }
+  setTimeout(() => { $('#kopie').textContent = 'Kopieer als tekst'; }, 1800);
+};
+
+// Test: huidige indeling vergelijken met de beste die het programma vindt
+const SOORT = {
+  regel: 'Regels overtreden', kant: 'Niet ingedeeld', groep: 'Groep uit elkaar',
+  voorkeur: 'Voorkeur gemist', tempo: 'Hard en rustig samen', oefen: 'Beginner buiten oefenboot',
+  voorkeursboot: 'Voorkeursboot leeg', skiff: 'Skiff zonder voorkeur',
+  cboot: 'Glad in C-boot', nietin: 'Liever niet in dit type', flex: 'Flexboot met stuurman', gat: 'Boot met gat'
+};
+let optimaal = null;
+$('#vergBtn').onclick = () => {
+  const { m, pos } = laatste;
+  const inv = invoer();
+  optimaal = zoekSlim(inv.boats, inv.people, inv.opts, new Map(), 2).pos;
+  const a = [];
+  const b = [];
+  const ka = m.kosten(pos, m.HARD, a);
+  const kb = m.kosten(optimaal, m.HARD, b);
+  const som = log => {
+    const o = {};
+    log.forEach(x => { o[x.soort] = (o[x.soort] || 0) + x.pt; });
+    return o;
+  };
+  const sa = som(a);
+  const sb = som(b);
+  let h = '<div class="note"><h3 style="font-size:18px;margin-bottom:8px">Vergelijking (strafpunten, lager is beter)</h3>';
+  h += '<table><thead><tr><th></th><th class="n">Deze indeling</th><th class="n">Beste gevonden</th></tr></thead><tbody>';
+  Object.keys(SOORT).forEach(k => {
+    if (sa[k] || sb[k]) h += `<tr><td>${SOORT[k]}</td><td class="n">${sa[k] || 0}</td><td class="n">${sb[k] || 0}</td></tr>`;
+  });
+  h += `<tr><td><b>Totaal</b></td><td class="n"><b>${ka}</b></td><td class="n"><b>${kb}</b></td></tr></tbody></table>`;
+  if (ka > kb) {
+    const tb = new Set(b.map(x => x.tekst));
+    const ta = new Set(a.map(x => x.tekst));
+    const alleenA = a.filter(x => !tb.has(x.tekst));
+    const alleenB = b.filter(x => !ta.has(x.tekst));
+    h += `<p><b>Het kan ${ka - kb} punten beter.</b></p>`;
+    if (alleenA.length) h += `<p>Alleen in deze indeling: ${alleenA.map(x => esc(x.tekst) + ' (' + x.pt + ')').join('; ')}.</p>`;
+    if (alleenB.length) h += `<p>De betere indeling heeft wel: ${alleenB.map(x => esc(x.tekst) + ' (' + x.pt + ')').join('; ')}.</p>`;
+    const verschil = [];
+    m.people.forEach((p, pi) => {
+      if (waar(m, pos[pi]) !== waar(m, optimaal[pi])) {
+        verschil.push(`${esc(p.naam)}: ${esc(waar(m, pos[pi]))} → ${esc(waar(m, optimaal[pi]))}`);
+      }
+    });
+    h += `<details><summary>Verschuivingen in de betere indeling (${verschil.length})</summary><ul>${verschil.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
+    h += '<button id="gebruikOpt">Gebruik de betere indeling</button>';
+  } else if (ka === kb) {
+    h += '<p><b>Deze indeling is even goed als de beste die het programma vindt.</b></p>';
+  } else {
+    h += '<p><b>Deze indeling is beter dan wat het programma vond.</b></p>';
+  }
+  h += '</div>';
+  $('#vergelijk').innerHTML = h;
+};
+$('#vergelijk').addEventListener('click', e => {
+  if (e.target.id !== 'gebruikOpt') return;
+  laatste.pos = optimaal;
+  vastKeys.clear();
+  $('#vergelijk').innerHTML = '';
+  renderUit();
+});
+
+// ---------- Tab: Leden ----------
+// ---------- Volgorde van leden en boten ----------
+const GREEP = `<td class="greep"><span class="hand" draggable="true" title="Sleep om te verplaatsen">⠿</span><button class="pijl" data-schuif="op" aria-label="Omhoog">↑</button><button class="pijl" data-schuif="neer" aria-label="Omlaag">↓</button></td>`;
+function verplaats(lijst, van, naar) {
+  const [x] = lijst.splice(van, 1);
+  lijst.splice(naar, 0, x);
+}
+// maakt een tabel sorteerbaar met slepen (aan het ⠿-handvat) en met de pijltjes
+function sorteerbaar(tbodySel, lijstNaam, render) {
+  const tb = $(tbodySel);
+  let sleep = null;
+  tb.addEventListener('dragstart', e => {
+    if (!e.target.classList || !e.target.classList.contains('hand')) return;
+    sleep = e.target.closest('tr').dataset.id;
+    e.dataTransfer.setData('text/plain', sleep);
+  });
+  tb.addEventListener('dragover', e => {
+    if (!sleep) return;
+    e.preventDefault();
+    tb.querySelectorAll('tr.erboven').forEach(r => r.classList.remove('erboven'));
+    const tr = e.target.closest('tr');
+    if (tr) tr.classList.add('erboven');
+  });
+  tb.addEventListener('drop', e => {
+    const tr = e.target.closest('tr');
+    if (!sleep || !tr) return;
+    e.preventDefault();
+    const lijst = S[lijstNaam];
+    const van = lijst.findIndex(x => x.id === sleep);
+    const naar = lijst.findIndex(x => x.id === tr.dataset.id);
+    verplaats(lijst, van, naar);
+    sleep = null;
+    save(); render();
+  });
+  tb.addEventListener('dragend', () => {
+    sleep = null;
+    tb.querySelectorAll('tr.erboven').forEach(r => r.classList.remove('erboven'));
+  });
+  tb.addEventListener('click', e => {
+    const richting = e.target.dataset.schuif;
+    if (!richting) return;
+    const lijst = S[lijstNaam];
+    const van = lijst.findIndex(x => x.id === e.target.closest('tr').dataset.id);
+    let naar = van + 1;
+    if (richting === 'op') naar = van - 1;
+    if (naar < 0 || naar >= lijst.length) return;
+    verplaats(lijst, van, naar);
+    save(); render();
+    // focus op hetzelfde pijltje houden, zodat je vaker kunt klikken
+    const knop = $(tbodySel).querySelectorAll('tr')[naar].querySelector(`[data-schuif="${richting}"]`);
+    if (knop) knop.focus();
+  });
+}
+
+function renderLeden() {
+  $('#maxbeg').value = S.maxBeg;
+  $('#ledenBody').innerHTML = S.leden.map(p => `
+    <tr data-id="${p.id}">
+      ${GREEP}
+      <td><input type="text" data-f="naam" value="${esc(p.naam)}" aria-label="Naam"></td>
+      <td><select data-f="niveau">${Object.keys(NIV).map(k => opt(k, NIV[k], p.niveau)).join('')}</select></td>
+      <td><select data-f="tempo">${opt('', 'Maakt niet uit', p.tempo || '')}${opt('rustig', 'Rustig', p.tempo || '')}${opt('hard', 'Hard', p.tempo || '')}</select></td>
+      <td class="c"><input type="checkbox" data-f="boegstuur"${p.boegstuur ? ' checked' : ''}></td>
+      <td class="c"><input type="checkbox" data-f="voetstuur"${p.voetstuur ? ' checked' : ''}></td>
+      <td class="c"><input type="checkbox" data-f="skiff"${p.skiff ? ' checked' : ''}></td>
+      <td class="c"><input type="checkbox" data-f="cOk"${p.cOk ? ' checked' : ''}></td>
+      <td><details class="alleen"><summary>${nietInTekst(p)}</summary><div>
+        ${alleTypes().map(t => `<label><input type="checkbox" data-nietin="${esc(t)}"${(p.nietIn || []).includes(t) ? ' checked' : ''}> ${esc(t)}</label>`).join('')}
+      </div></details></td>
+      <td><button class="x" data-del aria-label="Verwijder ${esc(p.naam)}">×</button></td>
+    </tr>`).join('');
+  const opts = opt('', 'Kies…', '') + S.leden.map(p => opt(p.id, p.naam, '')).join('');
+  $('#ns1').innerHTML = opts;
+  $('#ns2').innerHTML = opts;
+  $('#nsLijst').innerHTML = S.nietSamen.map((pr, i) =>
+    `<li>${esc(naamVan(pr[0]))} en ${esc(naamVan(pr[1]))} <button class="x" data-ns="${i}" aria-label="Verwijder">×</button></li>`).join('');
+  $('#grOpties').innerHTML = S.leden.map(p =>
+    `<label><input type="checkbox" value="${p.id}"> ${esc(p.naam)}</label>`).join('');
+  $('#grLijst').innerHTML = (S.groepen || []).map((g, i) =>
+    `<li>${g.map(id => esc(naamVan(id))).join(', ')} <button class="x" data-gr="${i}" aria-label="Verwijder">×</button></li>`).join('');
+}
+$('#grAdd').onclick = () => {
+  const ids = [...document.querySelectorAll('#grOpties input:checked')].map(x => x.value);
+  if (ids.length >= 2) {
+    if (!S.groepen) S.groepen = [];
+    S.groepen.push(ids);
+    save(); renderLeden();
+  }
+};
+$('#grLijst').addEventListener('click', e => {
+  if (e.target.dataset.gr === undefined) return;
+  S.groepen.splice(+e.target.dataset.gr, 1);
+  save(); renderLeden();
+});
+function alleenTekst(p) {
+  if (!p.alleen.length) return 'Alle toegestane';
+  return p.alleen.map(id => (S.boten.find(b => b.id === id) || {}).naam).filter(Boolean).join(', ');
+}
+function veld(lijst, e) {
+  const tr = e.target.closest('tr');
+  const obj = lijst.find(x => x.id === tr.dataset.id);
+  return [obj, tr];
+}
+// alle boottypes (plus skiff), voor 'liever niet in'
+function alleTypes() {
+  return [...new Set(S.boten.map(b => b.type).filter(Boolean).concat(['skiff']))];
+}
+function nietInTekst(p) {
+  if (!p.nietIn || !p.nietIn.length) return '–';
+  return p.nietIn.join(', ');
+}
+$('#ledenBody').addEventListener('change', e => {
+  const [p, tr] = veld(S.leden, e);
+  const t = e.target;
+  if (t.dataset.nietin !== undefined) {
+    if (!p.nietIn) p.nietIn = [];
+    if (t.checked) {
+      p.nietIn.push(t.dataset.nietin);
+    } else {
+      p.nietIn = p.nietIn.filter(x => x !== t.dataset.nietin);
+    }
+    t.closest('td').querySelector('summary').textContent = nietInTekst(p);
+  } else if (t.dataset.alleen) {
+    if (t.checked) {
+      p.alleen.push(t.dataset.alleen);
+    } else {
+      p.alleen = p.alleen.filter(id => id !== t.dataset.alleen);
+    }
+    tr.querySelector('summary').textContent = alleenTekst(p);
+  } else if (t.type === 'checkbox') {
+    p[t.dataset.f] = t.checked;
+  } else {
+    p[t.dataset.f] = t.value;
+  }
+  S.voorbeeld = false;
+  save();
+});
+$('#ledenBody').addEventListener('click', e => {
+  if (!e.target.matches('[data-del]')) return;
+  const [p] = veld(S.leden, e);
+  S.leden = S.leden.filter(x => x !== p);
+  S.nietSamen = S.nietSamen.filter(pr => !pr.includes(p.id));
+  S.groepen = (S.groepen || []).map(g => g.filter(id => id !== p.id)).filter(g => g.length >= 2);
+  save(); renderLeden();
+});
+$('#nieuwLid').onclick = () => {
+  S.leden.push({ id: uid(), naam: '', niveau: 'erv', boegstuur: false, voetstuur: false, skiff: false, aanwezig: true, voorkeur: '' });
+  save(); renderLeden();
+  const inputs = document.querySelectorAll('#ledenBody input[data-f=naam]');
+  inputs[inputs.length - 1].focus();
+};
+$('#maxbeg').onchange = e => { S.maxBeg = Math.max(0, parseInt(e.target.value) || 0); save(); };
+$('#nsAdd').onclick = () => {
+  const a = $('#ns1').value;
+  const b = $('#ns2').value;
+  if (a && b && a !== b) {
+    S.nietSamen.push([a, b]);
+    save(); renderLeden();
+  }
+};
+$('#nsLijst').addEventListener('click', e => {
+  if (e.target.dataset.ns === undefined) return;
+  S.nietSamen.splice(+e.target.dataset.ns, 1);
+  save(); renderLeden();
+});
+$('#exp').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(S));
+    $('#msg').textContent = 'Gegevens gekopieerd. Plak ze in een bestand of bericht om te bewaren.';
+  } catch (e) {
+    $('#impTxt').value = JSON.stringify(S);
+    $('#msg').textContent = 'Kopiëren lukte niet; de gegevens staan in het tekstvak hierboven.';
+  }
+};
+// Download als .txt
+// Binnen Claude via de downloads-functie, als los HTML-bestand via een gewone downloadlink
+let downloads = null;
+if (window.claude && window.claude.use) {
+  window.claude.use('downloads').then(d => {
+    downloads = d;
+    if (d) {
+      $('#dl').hidden = false;
+      $('#dlBoten').hidden = false;
+    }
+  }).catch(() => {});
+} else {
+  $('#dl').hidden = false;
+  $('#dlBoten').hidden = false;
+}
+async function download(naam, tekst, melding) {
+  if (downloads) {
+    try {
+      await downloads.save({ filename: naam, data: tekst });
+      melding.textContent = 'Bestand opgeslagen.';
+    } catch (e) {
+      melding.textContent = 'Downloaden lukte niet of is geannuleerd.';
+    }
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([tekst], { type: 'text/plain' }));
+    a.download = naam;
+    a.click();
+    melding.textContent = 'Bestand gedownload.';
+  }
+}
+const vandaagTekst = () => new Date().toLocaleDateString('nl-NL').replace(/\//g, '-');
+$('#dl').onclick = () => {
+  // alleen de leden en wat bij de leden hoort
+  const d = { leden: S.leden, nietSamen: S.nietSamen, groepen: S.groepen, maxBeg: S.maxBeg };
+  download('roei-indeling_leden_' + vandaagTekst() + '.txt', JSON.stringify(d, null, 1), $('#msg'));
+};
+// Alleen de boten (en de boot-instellingen)
+$('#dlBoten').onclick = () => {
+  const d = { boten: S.boten, skiffAan: S.skiffAan, winter2x: S.winter2x };
+  download('roei-indeling_boten_' + vandaagTekst() + '.txt', JSON.stringify(d, null, 1), $('#msgBoten'));
+};
+$('#bestandBoten').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.boten)) throw 0;
+    S.boten = d.boten;
+    if (d.skiffAan !== undefined) S.skiffAan = d.skiffAan;
+    if (d.winter2x !== undefined) S.winter2x = d.winter2x;
+    normaliseer();
+    S.voorbeeld = false;
+    save(); renderAlles();
+    $('#msgBoten').textContent = 'Boten geladen.';
+  } catch (err) {
+    $('#msgBoten').textContent = 'Dit lijkt geen geldig botenbestand.';
+  }
+  e.target.value = '';
+};
+$('#bestand').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('#impTxt').value = await f.text();
+  $('#imp').click();
+};
+$('#imp').onclick = () => {
+  try {
+    const d = JSON.parse($('#impTxt').value);
+    if (!Array.isArray(d.boten) && !Array.isArray(d.leden)) throw 0;
+    // leden-bestand, boten-bestand of alles: alleen vervangen wat erin staat
+    if (Array.isArray(d.leden)) {
+      S.leden = d.leden;
+      ['nietSamen', 'groepen', 'maxBeg'].forEach(k => { if (d[k] !== undefined) S[k] = d[k]; });
+    }
+    if (Array.isArray(d.boten)) {
+      S.boten = d.boten;
+      ['skiffAan', 'winter2x', 'oefen'].forEach(k => { if (d[k] !== undefined) S[k] = d[k]; });
+    }
+    if (d.gewichten) S.gewichten = d.gewichten;
+    S.voorbeeld = false;
+    normaliseer();
+    save(); renderAlles();
+    let wat = 'Leden geladen.';
+    if (Array.isArray(d.leden) && Array.isArray(d.boten)) wat = 'Leden en boten geladen.';
+    if (!Array.isArray(d.leden)) wat = 'Boten geladen.';
+    $('#msg').textContent = wat;
+  } catch (e) {
+    $('#msg').textContent = 'Dit lijkt geen geldige gekopieerde gegevens.';
+  }
+};
+let leegKlik = false;
+$('#leeg').onclick = () => {
+  if (!leegKlik) {
+    leegKlik = true;
+    $('#leeg').textContent = 'Zeker? Klik nogmaals';
+    setTimeout(() => { leegKlik = false; $('#leeg').textContent = 'Begin met lege lijst'; }, 3000);
+    return;
+  }
+  S = { boten: [], leden: [], maxBeg: 1, nietSamen: [], groepen: [], skiffAan: false, winter2x: true, voorbeeld: false };
+  save(); renderAlles();
+};
+
+// ---------- Tab: Boten ----------
+function renderBoten() {
+  $('#skiffAan').checked = !!S.skiffAan;
+  $('#dubbelBeg').checked = !S.winter2x;
+  $('#botenBody').innerHTML = S.boten.map(b => `
+    <tr data-id="${b.id}">
+      ${GREEP}
+      <td><input type="text" data-f="naam" value="${esc(b.naam)}" aria-label="Naam"></td>
+      <td><input type="text" data-f="type" value="${esc(b.type)}" placeholder="bijv. C4+"></td>
+      <td><select data-f="mat">${opt('C', 'C-materiaal', b.mat)}${opt('glad', 'Glad', b.mat)}</select></td>
+      <td><input type="number" min="1" max="8" data-f="plaatsen" value="${b.plaatsen}"></td>
+      <td><select data-f="sturen">${opt('stuurman', 'Stuurman', b.sturen)}${opt('boeg', 'Boegstuur', b.sturen)}${opt('voet', 'Voetstuur', b.sturen)}${opt('flex', 'Voetstuur of stuurman', b.sturen)}${opt('geen', 'Geen', b.sturen)}</select></td>
+      <td class="c"><input type="checkbox" data-f="gat"${b.gat ? ' checked' : ''}></td>
+      <td><button class="x" data-del aria-label="Verwijder ${esc(b.naam)}">×</button></td>
+    </tr>`).join('');
+}
+$('#botenBody').addEventListener('change', e => {
+  const [b] = veld(S.boten, e);
+  const t = e.target;
+  if (t.type === 'checkbox') {
+    b[t.dataset.f] = t.checked;
+  } else if (t.type === 'number') {
+    b[t.dataset.f] = Math.max(1, parseInt(t.value) || 1);
+  } else {
+    b[t.dataset.f] = t.value;
+  }
+  S.voorbeeld = false;
+  save();
+});
+$('#botenBody').addEventListener('click', e => {
+  if (!e.target.matches('[data-del]')) return;
+  const [b] = veld(S.boten, e);
+  S.boten = S.boten.filter(x => x !== b);
+  S.leden.forEach(p => {
+    if (p.voorkeur === 'b:' + b.id) p.voorkeur = '';
+  });
+  save(); renderBoten();
+});
+$('#skiffAan').onchange = e => { S.skiffAan = e.target.checked; save(); };
+$('#dubbelBeg').onchange = e => { S.winter2x = !e.target.checked; save(); };
+$('#nieuweBoot').onclick = () => {
+  S.boten.push({ id: uid(), naam: '', type: '', mat: 'C', plaatsen: 4, sturen: 'stuurman', gebruik: 'normaal', vandaag: true });
+  save(); renderBoten();
+  const inputs = document.querySelectorAll('#botenBody input[data-f=naam]');
+  inputs[inputs.length - 1].focus();
+};
+
+// ---------- Tabs ----------
+function renderAlles() { renderDag(); renderLeden(); renderBoten(); }
+sorteerbaar('#ledenBody', 'leden', renderLeden);
+sorteerbaar('#botenBody', 'boten', renderBoten);
+document.querySelector('nav').addEventListener('click', e => {
+  const tab = e.target.dataset.tab;
+  if (!tab) return;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  ['dag', 'leden', 'boten'].forEach(t => { $('#t-' + t).hidden = t !== tab; });
+  renderAlles();
+});
+renderAlles();
+}
+</script>
+</body>
+</html>
