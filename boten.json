@@ -254,6 +254,23 @@
    "maxOnbev": 2,
    "diep": false,
    "gat": false
+  },
+  {
+   "id": "ck4n5b6",
+   "naam": "Zilverreiger",
+   "type": "8x+",
+   "mat": "glad",
+   "plaatsen": 8,
+   "sturen": "stuurman",
+   "gebruik": "normaal",
+   "vandaag": true,
+   "stuurNodig": 3,
+   "roeiNodig": 2,
+   "skiffMin": 0,
+   "skiffWie": "een",
+   "maxOnbev": 2,
+   "diep": false,
+   "gat": false
   }
  ],
  "skiffAan": false,
