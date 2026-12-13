@@ -23,3 +23,8 @@ Pas `boten.json` aan (direct op GitHub met het potloodje), of:
 stel de boten in de pagina goed in, kies *Download boten als .txt*,
 hernoem dat bestand naar `boten.json` en upload het naar deze repository.
 Nieuwe gebruikers krijgen dan automatisch deze boten.
+
+## Icoontje
+
+`icon.svg`, `icon-180.png` en `icon-192.png` zijn het icoontje (wit roeibootje op rood) voor de bladwijzer
+of het beginscherm van een telefoon. Zet ze naast `index.html` in deze repository.

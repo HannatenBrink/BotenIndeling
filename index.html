@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boten indeling</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Boten indeling">
+<meta name="theme-color" content="#c8102e">
 <meta name="description" content="Boten indeling: een hulpmiddel voor een roeivereniging om per dag een bootindeling te maken. Je voert boten en leden in met hun niveau, boeg- en voetstuur, skiffen en wie niet samen mag, vinkt aan wie er is en laat de indeling automatisch maken. Het lijkt op een afschrijfbord of ploegenindeling in een botenhuis.">
 <style>
 /* VOICE: helder clubhulpmiddel, rustig en praktisch
@@ -38,7 +43,7 @@ nav button{background:transparent;border:0;border-radius:8px 8px 0 0;color:#fff;
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="band">
-  <h1>Boten indeling</h1>
+  <h1>Boten indeling <small style="font-size:14px;font-weight:400;color:#fff;opacity:.85">(laatste update 13-12-2026)</small></h1>
   <nav role="tablist">
     <button role="tab" data-tab="dag" aria-selected="true">Indeling</button>
     <button role="tab" data-tab="leden" aria-selected="false">Leden</button>
@@ -52,7 +57,9 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .side h2,.bord h2{font-size:20px;margin-bottom:10px}
 .pres{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,130px) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .pres label{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;cursor:pointer}
-.pres label .tag{font-size:12px;white-space:nowrap}
+.pres label .tag{font-size:12px;white-space:normal}
+.pres .oefen{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:-4px}
+.pres .oefen label.mini{margin-left:0;flex-direction:row;align-items:center}
 .pres select{min-height:38px;padding:4px 6px;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
 #vandaag{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
@@ -88,6 +95,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .kant .chip{margin-right:4px}
 .leegplek{color:var(--mute);font-style:italic;display:inline-block;padding:3px 9px;border:1px dashed var(--line);border-radius:6px}
 .boot.ongebruikt{opacity:.55}
+.stuurregel{font-size:13px;color:var(--mute);margin-top:4px}
 td.n,th.n{text-align:right;white-space:nowrap}
 .leeg{padding:40px 20px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--mute)}
 </style>
@@ -103,12 +111,18 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <p id="afMsg" class="mute" style="font-size:14px"></p>
       </details>
       <div id="pres"></div>
+      <div class="row" style="margin-top:8px"><button id="wisVk">Voorkeuren wissen</button></div>
       <h2 style="margin-top:20px">Boten vandaag</h2>
       <p class="mute" style="font-size:13px;margin:0">Voorkeur: deze boot wordt eerder gevuld dan andere boten van hetzelfde materiaal.</p>
       <div class="chips" id="vandaag"></div>
-      <label for="oefen">Oefenboot voor beginners <small>(geen maximum)</small></label>
+  <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="skiffAan"> Skiffs gebruiken bij indelen</label><small class="mute" style="font-size:12px">(uit: alleen wie skiff als dagvoorkeur heeft; aan: ook wie skiff als lichte voorkeur heeft. Bij moeilijke omstandigheden alleen Sk2, en liever niet)</small></div>
+  <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="dubbelBeg"> Dubbeltwee met 1 onervaren scullen 2 toegestaan</label><small class="mute" style="font-size:12px">(voorjaar/zomer)</small></div>
+  <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="moeilijk"> Moeilijke omstandigheden (wind/stroming)</label><small class="mute" style="font-size:12px">(gladde boten zoveel mogelijk ervaren, geen glad oefenen, dubbeltwee alleen ervaren; daarna elke gestuurde boot een ervaren stuur en zo min mogelijk roeiers zonder de juiste roeibevoegdheid)</small></div>
+      <div hidden>
+      <label for="oefen">Oefenboot voor beginners <small>(geen maximum; alleen bij minstens 4 beginners glad)</small></label>
       <select id="oefen"></select>
-      <label style="display:flex;gap:8px;margin-top:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="begSamen" style="margin-top:2px;flex:none"> <span>Alle beginners glad samen in één gladde boot, met minstens 1 ervaren glad erbij <small>(om te oefenen)</small></span></label>
+      <label style="display:flex;gap:8px;margin-top:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="begSamen" style="margin-top:2px;flex:none"> <span>Alle beginners glad samen in één gladde boot, met minstens 1 ervaren glad erbij <small>(om te oefenen; alleen bij minstens 4 beginners glad)</small></span></label>
+      </div>
       <details id="strafBlok" style="margin-top:20px;display:none"><summary><b>Strafpunten (test)</b></summary>
         <p class="mute" style="font-size:13px">Harde regels kosten 10000, iemand niet indelen 1000. Hieronder de zachte wensen.</p>
         <div id="gew"></div>
@@ -132,6 +146,14 @@ table{border-collapse:collapse;width:100%}
 th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:6px}
 td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:middle}
 td.c{text-align:center}
+.scroll{overflow:auto}
+@media(min-width:601px){
+#ledenScroll{max-height:calc(100vh - 80px)}
+#ledenScroll thead th{position:sticky;top:0;background:var(--bg);z-index:2}
+#ledenScroll td:nth-child(2),#ledenScroll th:nth-child(2){position:sticky;left:0;background:var(--bg);z-index:1}
+#ledenScroll th:nth-child(2){z-index:3}
+#ledenScroll td:nth-child(2) input{min-width:9em}
+}
 .x{min-width:44px;padding:0;background:transparent;border:0;font-size:22px;color:var(--mute)}
 .greep{white-space:nowrap}
 .hand{cursor:grab;font-size:20px;color:var(--mute);padding:0 6px;user-select:none}
@@ -140,19 +162,36 @@ tr.erboven td{border-top:3px solid var(--blue)}
 details.alleen summary{cursor:pointer;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 details.alleen div{display:grid;gap:4px;padding:6px 0}
 details.alleen label{display:flex;gap:6px;align-items:center}
+details.alleen input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;border-radius:3px}
+details.legeBoten{margin-top:12px}
+#uit.bezig{opacity:.4;transition:opacity .2s}
+.chip small.bev{font-size:11px;color:var(--mute,#667);font-weight:400}
+details.legeBoten summary{cursor:pointer;font-weight:600;padding:6px 0}
+.voorw{min-width:260px}
+#botenBody input[data-f=naam]{min-width:9em}
+#botenBody select[data-f=sturen]{min-width:12.5em}
+#botenBody select[data-f=mat]{min-width:5em}
+#botenBody input[data-f=type]{width:7em}
+#botenBody details.alleen summary{min-width:0}
+.voorw label{flex-wrap:wrap}
+td.nw{white-space:nowrap}
+label.mini{display:inline-flex;gap:4px;align-items:center;font-size:13px;color:var(--mute);margin-left:6px}
+label.mini input{width:18px;height:18px}
 .panel h2{font-size:22px;margin:24px 0 10px}
 .panel h2:first-child{margin-top:0}
 textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 </style>
 <main class="band panel" id="t-leden" hidden>
   <h2>Leden</h2>
-  <p class="mute">Boegstuur: kan een ongestuurde boot vanaf de boeg sturen. Voetstuur: kan met het voetstuur in een C-boot sturen. Tempo: wil graag hard of rustig roeien (het programma zet die liever niet samen). Skiff: wil graag skiffen. C-boot ok: gladde roeier die het niet erg vindt in een C-boot (anders liever niet). Liever niet in: boottypes waar iemand liever niet in zit (kost strafpunten, mag wel). Beginners zonder proef roeien alleen mee in C-materiaal. C-roeiers gaan alleen in C-boten, tenzij je op de dag een gladde boot als voorkeur kiest (om te oefenen); dan krijg je een melding en tellen ze als beginner. Beginners glad mogen in gladde boten, maar per gladde boot maximaal <input type="number" id="maxbeg" min="0" max="8" style="width:70px;display:inline-block"> beginner(s).</p>
-  <div class="scroll"><table class="stack">
-    <thead><tr><th>Volgorde</th><th>Naam</th><th>Niveau</th><th>Tempo</th><th>Boegstuur</th><th>Voetstuur</th><th>Skiff</th><th>C-boot ok</th><th>Liever niet in</th><th></th></tr></thead>
+  <p class="mute"><b>Roeien:</b> 0 (nog geen proef), 1 (scullen 1, C-materiaal) of 2 (scullen 2, glad), met per categorie een vinkje ervaren. <b>Sturen:</b> 0–3, met een vinkje ervaren bij 1 en 2. <b>Skiff:</b> skiffbevoegdheid 0–2 (voor skiffs en sommige dubbeltweeën). <b>Boeg/Voet:</b> kan/mag vanaf de boeg of met voetstuur sturen. <b>Diepe instap:</b> heeft een boot met diepe instap nodig (altijd verplicht). <b>C-boot ok:</b> gladde roeier die het minder erg vindt in een C-boot. <b>Graag in / Liever niet in / Tempo:</b> lichte persoonlijke voorkeuren.</p>
+  <input type="number" id="maxbeg" hidden>
+  <div class="scroll" id="ledenScroll"><table class="stack">
+    <thead><tr><th>Volgorde</th><th>Naam</th><th>Roeien</th><th>Sturen</th><th>Skiff</th><th>Boeg</th><th>Voet</th><th>Diepe instap</th><th>C-boot ok</th><th>Graag in</th><th>Liever niet in</th><th>Tempo</th><th></th></tr></thead>
     <tbody id="ledenBody"></tbody>
   </table></div>
   <button id="nieuwLid" style="margin-top:10px">+ Lid toevoegen</button>
 
+  <div hidden>
   <h2>Graag samen trainen</h2>
   <p class="mute">Bijvoorbeeld een ploeg voor een wedstrijd of examen. Wie aanwezig is, wordt zo mogelijk in dezelfde boot gezet.</p>
   <div class="row"><details class="alleen" id="grKies"><summary>Kies leden</summary><div id="grOpties"></div></details><button id="grAdd">Groep toevoegen</button></div>
@@ -161,6 +200,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   <h2>Niet samen in één boot</h2>
   <div class="row" style="max-width:560px"><select id="ns1" style="flex:1"></select><select id="ns2" style="flex:1"></select><button id="nsAdd">Toevoegen</button></div>
   <ul id="nsLijst"></ul>
+  </div>
 
   <h2>Leden bewaren en delen</h2>
   <p class="mute">Alles wordt in deze browser bewaard. Download de leden als bestand (de boten download je onder Boten), of kopieer alle gegevens (leden én boten) en plak ze elders hieronder.</p>
@@ -172,12 +212,10 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 
 <main class="band panel" id="t-boten" hidden>
   <h2>Boten</h2>
-  <p class="mute">Met ⠿ (slepen) of de pijltjes zet je de boten in de volgorde waarin ze op de indeling staan. Type is vrij te kiezen (bijv. C4+, C4x, 4+, 2-, 2x) en wordt gebruikt voor voorkeuren. Skiffs hoef je niet in te voeren, roeiers kiezen zelf. Bij boegstuur of voetstuur moet er iemand in zitten die dat kan. </p>
-  <p class="mute"><b>Wat vul je in bij Roeiers?</b> Bij <b>stuurman</b>: het aantal roeiers; de stuur komt er vanzelf bij (C4+ = 4). Bij <b>voetstuur</b>, <b>boegstuur</b> en <b>voetstuur of stuurman</b>: het totale aantal mensen in de boot, want een van hen stuurt (bijv. 4 = 4 roeiers met voetstuur, of 3 roeiers + stuur). <b>Gat mag</b>: de boot mag met 1 lege roeiplek varen; dat kost veel strafpunten, dus alleen als het echt niet anders kan.</p>
-  <div class="row" style="margin-bottom:12px"><label class="row" style="gap:6px"><input type="checkbox" id="skiffAan"> Skiffen toegestaan</label><small>(ook als dit uit staat, kan wie skiff als voorkeur kiest wel skiffen)</small></div>
-  <div class="row" style="margin-bottom:16px"><label class="row" style="gap:6px"><input type="checkbox" id="dubbelBeg"> Dubbeltwee met 1 beginnend glad toegestaan</label><small>(boten met type 2x; uit = alleen ervaren glad)</small></div>
+  <p class="mute">Met ⠿ (slepen) of de pijltjes zet je de boten in de volgorde waarin ze op de indeling staan. Type is vrij te kiezen (bijv. C4+, C4x, 4+, 2-, 2x) en wordt gebruikt voor voorkeuren. Skiffs hoef je niet in te voeren, roeiers kiezen zelf. Bij boegstuur of voetstuur moet er iemand in zitten die dat kan. Onder <b>Voorwaarden</b> per boot: benodigde stuurbevoegdheid (één persoon aan boord), benodigde roeibevoegdheid, maximaal aantal roeiers zonder die roeibevoegdheid, bij tweetjes de skiffbevoegdheid (voor iedereen of minstens één roeier) in plaats van stuurbevoegdheid, diepe instap en of de boot met 1 gat mag varen (allebei alleen bij C en D). Materiaal D (wherry) wordt alleen gebruikt als het niet anders kan.</p>
+  <p class="mute"><b>Wat vul je in bij Roeiers?</b> Met een vaste stuur (<b>sturen</b>) of <b>geen</b> stuur: het aantal roeiers; de stuur komt er vanzelf bij (C4+ = 4). Bij <b>boegstuur</b>, <b>voetstuur</b> en <b>voetstuur of sturen</b>: het totale aantal mensen in de boot, want een van hen stuurt (bijv. 4 = 4 roeiers met voetstuur, of 3 roeiers + stuur). <b>Gat mag</b>: de boot mag met 1 lege roeiplek varen, wordt alleen als het echt niet anders kan zo ingedeeld.</p>
   <div class="scroll"><table class="stack">
-    <thead><tr><th>Volgorde</th><th>Naam</th><th>Type</th><th>Materiaal</th><th>Roeiers</th><th>Sturen</th><th>Gat mag</th><th></th></tr></thead>
+    <thead><tr><th>Volgorde</th><th>Naam</th><th>Type</th><th>Materiaal</th><th>Roeiers</th><th>Sturen</th><th>Voorwaarden</th><th></th></tr></thead>
     <tbody id="botenBody"></tbody>
   </table></div>
   <button id="nieuweBoot" style="margin-top:10px">+ Boot toevoegen</button>
@@ -190,32 +228,91 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 <style>@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}</style>
 
 <script>
+// Boten indeling – rekenkern versie 2 (bevoegdheden)
 // Stap 1: model met alle plaatsen, regels en de strafscore
-// boats:  [{id, naam, type, mat:'C'|'glad', plaatsen, sturen:'stuurman'|'boeg'|'voet'|'flex'|'geen', gebruik:'voorkeur'|'normaal' (voorkeur wordt bij de indeling gekozen)}]
-// people: [{id, naam, niveau:'nieuw'|'C'|'beg'|'erv', tempo:''|'rustig'|'hard', boegstuur, voetstuur, skiff,
-//           voorkeur:''|'stuur'|'b:<id>'|'t:<type>', verplicht}]
-// opts:   {maxBeg, pairs, oefen, groepen, skiffAan, winter2x}
+// boats:  [{id, naam, type, mat:'C'|'glad'|'D' (D = wherry), plaatsen, sturen:'stuurman'|'boeg'|'voet'|'flex'|'geen',
+//           stuurNodig:1|2|3 (0 bij gladde tweetjes zonder stuur), roeiNodig:0|1|2, skiffMin:0|1|2, skiffWie:'een'|'alle', maxOnbev, diep, gat, gebruik}]
+// people: [{id, naam, roei:0|1|2, roeiErv, stuur:0..3, stuurErv, skiffNiv:0|1|2, diep,
+//           boegstuur, voetstuur, cOk, graagIn, nietIn, tempo,
+//           voorkeur:''|'stuur'|'b:<id>'|'t:<type>'|'o:glad4'|'o:glad2'|'o:stuur', verplicht, geluk}]
+// opts: {skiffAan, dubbelOnerv, moeilijk, gewichten}
+
 // Standaard strafpunten (aan te passen via opts.gewichten)
 const STANDAARD_GEWICHTEN = {
-  voorkeur: 8, cboot: 20, cbootBeg: 8, nietin: 10, groep: 5, tempo: 0, voorkeursboot: 10,
-  flex: 0, oefen: 5, skiff: 2, gat: 300
+  dag: 20,          // voorkeur van de dag niet gehaald (zonder 'moet')
+  cbootErv: 12,     // ervaren gladde roeier in een C-boot
+  cbootOnerv: 10,   // onervaren gladde roeier in een C-boot
+  cbootOk: 10,       // gladde roeier met 'C-boot ok' in een C-boot
+  mix0: 15,         // gladde boot met 2+ onervaren en geen ervaren
+  mix1: 6,          // gladde boot met 2+ onervaren en 1 ervaren
+  mix2: 2,          // gladde boot met 2+ onervaren en 2+ ervaren
+  pers: 2,          // persoonlijke (lichte) voorkeur niet gehaald
+  gelukAantal: 1,   // aantal geluksvogels per indeling
+  gelukFactor: 2,   // hoeveel zwaarder hun persoonlijke voorkeuren tellen
+  voorkeursboot: 3, // voorkeursboot niet gebruikt
+  flex: 1,          // flexboot vaart met stuurman in plaats van voetstuur
+  skiff: 1,         // skiff zonder dat iemand dat wil
+  gat: 300,         // boot vaart met 1 gat
+  moet: 500,        // voorkeur met 'moet' niet gehaald (liever dan niet ingedeeld)
+  wherry: 100,      // wherry (D-materiaal) gebruikt
+  zwaarStuur: 200,  // moeilijke omstandigheden: boot zonder ervaren stuur
+  zwaarOnbev: 50,   // moeilijke omstandigheden: per roeier zonder de juiste roeibevoegdheid
+  zwaarGladC: 250,  // moeilijke omstandigheden: ervaren glad in C (gaat voor ervaren stuur)
+  zwaarOnerv: 12,   // moeilijke omstandigheden: per onervaren roeier in een gladde boot
+  oefenOnerv: 15,   // wie glad oefent: per andere onervaren roeier in die boot
+  skiffTwee: 2,
+  zwaarSkiff: 20,   // moeilijke omstandigheden: skiffen liever niet     // skiff, terwijl iemand ook graag in een tweetje roeit
+  acht: 150         // acht (bijv. Zilverreiger) staat aan maar wordt niet gebruikt
 };
 // Harde regels (onmogelijk) en niet ingedeeld (moet echt niet)
 const HARD = 10000;
 const KANT = 1000;
 
+// benodigd roeiniveau voor een boot (standaard C = 1, glad = 2)
+function roeiNodig(b) {
+  if (b.roeiNodig !== undefined) return b.roeiNodig;
+  if (b.mat === 'glad') return 2;
+  return 1;
+}
+// benodigde stuurbevoegdheid
+function stuurNodigVan(b) {
+  if (b.skiff) return 0;
+  // gladde ongestuurde tweetje (bijv. 2x met boegstuur): skiffbevoegdheid in plaats van stuurbevoegdheid
+  if (b.mat === 'glad' && b.plaatsen === 2 && b.sturen !== 'stuurman' && b.sturen !== 'flex') return 0;
+  if (b.stuurNodig) return b.stuurNodig;
+  if (b.mat === 'glad') return 2;
+  return 1;
+}
+
 function maakModel(echteBoten, mensen, opts) {
-  // alle personen in dezelfde vorm (sneller rekenen, en ontbrekende velden ingevuld)
-  const people = mensen.map(p => ({
-    id: p.id, naam: p.naam, niveau: p.niveau, tempo: p.tempo || '', cOk: !!p.cOk,
-    voorkeur: p.voorkeur || '', verplicht: !!p.verplicht, nietIn: p.nietIn || [],
-    boegstuur: !!p.boegstuur, voetstuur: !!p.voetstuur, skiff: !!p.skiff
-  }));
-  const maxBeg = opts.maxBeg;
   const g = Object.assign({}, STANDAARD_GEWICHTEN, opts.gewichten || {});
-  // Skiffs zijn er genoeg: één virtuele skiff per mogelijke skiffer, plus één extra
-  // (om er met de hand iemand naartoe te kunnen slepen)
-  const nSkiffs = people.filter(p => p.voorkeur === 't:skiff' || (opts.skiffAan && p.skiff)).length + 1;
+  // alle personen in dezelfde vorm
+  const people = mensen.map(p => ({
+    id: p.id, naam: p.naam,
+    roei: p.roei | 0, roeiErv: !!p.roeiErv,
+    stuur: p.stuur | 0, stuurErv: !!p.stuurErv,
+    skiffNiv: p.skiffNiv | 0, diep: !!p.diep,
+    boegstuur: !!p.boegstuur, voetstuur: !!p.voetstuur, cOk: !!p.cOk,
+    graagIn: p.graagIn || [], nietIn: p.nietIn || [], tempo: p.tempo || '',
+    voorkeur: p.voorkeur || '', verplicht: !!p.verplicht,
+    geluk: !!p.geluk
+  }));
+  // oefenen hoort bij de dagvoorkeur
+  people.forEach(p => {
+    p.oefenRoei = p.voorkeur === 'o:glad4' || p.voorkeur === 'o:glad2';
+    p.oefenStuur = p.voorkeur === 'o:stuur' && p.stuur <= 1;
+  });
+  // Skiffs: één virtuele skiff per mogelijke skiffer, plus één extra (voor slepen)
+  // skiffen: als dagvoorkeur altijd; verder alleen als skiffs aan staan
+  // en skiff bij de lichte voorkeuren staat.
+  // Bij moeilijke omstandigheden alleen met skiffbevoegdheid 2.
+  function kanSkiffen(p) {
+    if (opts.moeilijk && p.skiffNiv < 2) return false;
+    if (p.voorkeur === 't:skiff') return true;
+    if (!opts.skiffAan) return false;
+    return p.graagIn.includes('skiff');
+  }
+  const nSkiffs = people.filter(kanSkiffen).length + 1;
   const skiffs = [];
   for (let i = 0; i < nSkiffs; i++) {
     skiffs.push({ id: 'skiff' + i, naam: 'Skiff', type: 'skiff', mat: 'C', plaatsen: 1, sturen: 'geen', skiff: true });
@@ -223,31 +320,49 @@ function maakModel(echteBoten, mensen, opts) {
   // alle boten in dezelfde vorm
   const boats = echteBoten.concat(skiffs).map(b => ({
     id: b.id, naam: b.naam, type: b.type || '', mat: b.mat, plaatsen: b.plaatsen,
-    sturen: b.sturen, gebruik: b.gebruik || 'normaal', gat: !!b.gat, skiff: !!b.skiff
+    sturen: b.sturen, gebruik: b.gebruik || 'normaal', gat: !!b.gat && b.mat !== 'glad', skiff: !!b.skiff,
+    stuurNodig: stuurNodigVan(b), roeiNodig: b.skiff ? 0 : roeiNodig(b),
+    skiffMin: stuurNodigVan(b) === 0 && !b.skiff ? (b.skiffMin | 0) : 0, skiffWie: b.skiffWie === 'alle' ? 'alle' : 'een',
+    maxOnbev: b.maxOnbev === undefined ? (b.plaatsen <= 3 ? 1 : 2) : b.maxOnbev,
+    diep: !!b.diep && b.mat !== 'glad'
   }));
-  const isDubbel = b => /^2x/i.test(b.type || '') || /dubbel/i.test(b.type || '');
 
-  // Alle plaatsen (roeiplaatsen en stuurplaatsen) op een rij
+  // Alle plaatsen op een rij (gestuurde boot: één plaats extra)
   const slots = [];
   boats.forEach((b, bi) => {
-    // geen aparte stuurplaats: gestuurde boot heeft gewoon één plaats extra
     const n = b.plaatsen + (b.sturen === 'stuurman' ? 1 : 0);
     for (let i = 0; i < n; i++) slots.push({ b: bi, r: true, key: b.id + ':r' + i });
   });
   const nP = people.length;
   const cap = boats.map(b => b.plaatsen + (b.sturen === 'stuurman' ? 1 : 0));
   const naam = p => people[p].naam;
+  people.forEach((p, i) => { p.idx = i; });
 
-  // Voorkeuren: wil[p](s) zegt of plaats s de voorkeur van p is
+  // Voorkeur van de dag: wil[p](s) zegt of plaats s de voorkeur van p is
   const wil = people.map(p => {
-    const v = p.voorkeur || '';
+    const v = p.voorkeur;
+    if (v === 'halfstuur') {
+      // half sturen, half roeien: boot met stuur die p mag sturen (tweede stuur: zie kosten)
+      return s => {
+        const b = boats[slots[s].b];
+        if (b.sturen !== 'stuurman' && b.sturen !== 'flex') return false;
+        return kanSturen(p.idx, b);
+      };
+    }
     if (v === 'stuur') {
-      return s => boats[slots[s].b].sturen === 'stuurman' || boats[slots[s].b].sturen === 'flex';
+      return s => {
+        const b = boats[slots[s].b];
+        if (b.sturen !== 'stuurman' && b.sturen !== 'flex') return false;
+        return kanSturen(p.idx, b);
+      };
     }
     if (v.startsWith('b:')) {
       const bi = boats.findIndex(b => b.id === v.slice(2));
       return s => slots[s].b === bi;
     }
+    if (v === 'o:glad4') return s => boats[slots[s].b].mat === 'glad' && boats[slots[s].b].plaatsen >= 3;
+    if (v === 'o:glad2') return s => boats[slots[s].b].mat === 'glad' && boats[slots[s].b].plaatsen === 2;
+    if (v === 'o:stuur') return s => isLerendeStuur(p.idx, boats[slots[s].b]);
     if (v.startsWith('t:')) {
       const t = v.slice(2);
       return s => boats[slots[s].b].type === t;
@@ -255,60 +370,95 @@ function maakModel(echteBoten, mensen, opts) {
     return null;
   });
 
-  // Wie mag op welke plaats (harde regels)
-  // handmatig = true: handmatig geplaatst; C-roeier in gladde boot en
-  // iedereen in een skiff mag dan (alleen melding)
+  // Wie mag op welke plaats (harde regels per persoon)
+  // handmatig = true: met de hand geplaatst (scullen 1 in gladde boot of iemand in een skiff mag dan)
   function mag(pi, si, handmatig) {
     const p = people[pi];
-    const s = slots[si];
-    const b = boats[s.b];
-    if (p.verplicht && wil[pi] && !wil[pi](si)) return false;
-        if (b.skiff) {
+    const b = boats[slots[si].b];
+    // diepe instap nodig: alleen boten met diepe instap
+    if (p.diep && !b.diep) return false;
+    if (b.skiff) {
       if (handmatig) return true;
-      if (p.voorkeur === 't:skiff') return true;
-      return !!opts.skiffAan && !!p.skiff;
+      return kanSkiffen(p);
     }
-    if (b.mat !== 'C') {
-      if (p.niveau === 'nieuw') return false;
-      if (p.niveau === 'C' && !handmatig && !(wil[pi] && wil[pi](si))) return false;
-      // dubbeltwee in de winter: alleen ervaren glad
-      if (isDubbel(b) && opts.winter2x && p.niveau !== 'erv') return false;
+    // als lerende stuur (stuurman) roeit iemand niet mee: roeibevoegdheid doet er dan niet toe
+    if (isLerendeStuur(pi, b)) return true;
+    if (b.mat === 'glad') {
+      // wie niet glad mag roeien, mag wel de stuur zijn in een gladde boot met stuurman
+      if (p.roei < 2 && b.sturen === 'stuurman' && kanSturen(pi, b) && !wilRoeienHier(pi, si)) return true;
+      if (p.roei === 0) return false;
+      // scullen 1 in een gladde boot: alleen als dat de dagvoorkeur is (oefenen of type),
+      // en nooit bij moeilijke omstandigheden
+      if (p.roei === 1 && !handmatig) {
+        if (opts.moeilijk) return false;
+        if (!wilRoeienHier(pi, si)) return false;
+      }
     }
+    // skiffbevoegdheid voor iedereen in de boot (bijv. Pica Pica)
+    if (b.skiffWie === 'alle' && p.skiffNiv < b.skiffMin) return false;
     return true;
   }
-  // kan p deze boot sturen (boegstuur of voetstuur)?
+  // wie half wil sturen
+  const halfIdx = people.map((p, i) => i).filter(i => people[i].voorkeur === 'halfstuur');
+  // types van de gladde tweetjes van vandaag (voor skiff of tweetje)
+  const tweeTypes = new Set(echteBoten.filter(b => b.mat === 'glad' && b.plaatsen === 2).map(b => b.type));
+  // wil p hier roeien als dagvoorkeur? ('wil sturen' telt niet: die persoon stuurt)
+  function wilRoeienHier(pi, si) {
+    if (!wil[pi]) return false;
+    if (people[pi].voorkeur === 'stuur' || people[pi].voorkeur === 'halfstuur') return false;
+    return wil[pi](si);
+  }
+  // wil p oefenen met sturen en is dit een boot met stuurman die een hoger stuurniveau vraagt?
+  function isLerendeStuur(pi, b) {
+    const p = people[pi];
+    return p.oefenStuur && !b.skiff && b.sturen === 'stuurman' && b.stuurNodig > p.stuur;
+  }
+  // kan p deze boot sturen? (bevoegdheid, en boeg-/voetstuur waar nodig)
   function kanSturen(p, b) {
-    if (b.sturen === 'boeg') return !!people[p].boegstuur;
-    if (b.sturen === 'voet') return !!people[p].voetstuur;
-    if (b.sturen === 'flex') return !!people[p].voetstuur;
+    const q = people[p];
+    if (q.stuur < b.stuurNodig) return false;
+    if (b.sturen === 'boeg') return q.boegstuur;
+    if (b.sturen === 'voet') return q.voetstuur;
     return true;
+  }
+  // mag p een lerende stuur in boot b begeleiden?
+  function kanBegeleiden(p, b) {
+    const q = people[p];
+    if (b.stuurNodig === 1) return (q.stuur === 1 && q.stuurErv) || q.stuur >= 2;
+    if (b.stuurNodig === 2) return (q.stuur === 2 && q.stuurErv) || q.stuur >= 3;
+    return q.stuur >= 3;
   }
   const el = people.map((p, pi) => slots.map((s, si) => mag(pi, si, false)));
   const opties = el.map(rij => rij.map((v, i) => (v ? i : -1)).filter(i => i >= 0));
 
-  // Niet-samen paren, oefenboot, groepen
-  const idx = new Map(people.map((p, i) => [p.id, i]));
-  const paren = opts.pairs
-    .map(([a, b]) => [idx.get(a), idx.get(b)])
-    .filter(([a, b]) => a !== undefined && b !== undefined);
-  const oefenIdx = boats.findIndex(b => b.id === opts.oefen);
-  // welke boot is vandaag de beginnersboot (geen maximum aan beginners)?
-  // vaste oefenboot, of bij 'beginners samen' de gladde boot met de meeste beginners
-  function beginnersBoot(begAll) {
-    if (oefenIdx >= 0) return oefenIdx;
-    if (!opts.begSamen) return -1;
-    let beste = -1;
-    for (let b = 0; b < boats.length; b++) {
-      if (begAll[b] > 0 && (beste < 0 || begAll[b] > begAll[beste])) beste = b;
-    }
-    return beste;
+  // persoonlijke 'graag in': alleen types die vandaag kunnen (skiff alleen als skiffen mag)
+  const typesVandaag = new Set(echteBoten.map(b => b.type));
+  const graag = people.map(p => p.graagIn.filter(t => {
+    if (t === 'skiff') return !!opts.skiffAan;
+    return typesVandaag.has(t);
+  }));
+  // geluksvogels: hun 'graag in' telt zwaarder
+  const persGewicht = people.map(p => (p.geluk ? g.pers * g.gelukFactor : g.pers));
+
+  // dubbeltwee: hoeveel roeiers mogen er onervaren zijn?
+  let dubbelMax = 0;
+  if (opts.dubbelOnerv && !opts.moeilijk) dubbelMax = 1;
+  // tekst bij een gemiste dagvoorkeur
+  function dagTekst(p) {
+    const v = people[p].voorkeur;
+    if (opts.moeilijk && (v === 'o:glad4' || v === 'o:glad2')) return naam(p) + ' kan vandaag niet glad oefenen (moeilijke omstandigheden)';
+    if (v === 'o:glad4') return naam(p) + ' kan vandaag niet glad oefenen in een 4';
+    if (v === 'o:glad2') return naam(p) + ' kan vandaag niet glad oefenen in een 2';
+    if (v === 'o:stuur') return naam(p) + ' kan vandaag niet oefenen met sturen';
+    return naam(p) + ': voorkeur niet gehaald';
   }
-  const isBeg = p => people[p].niveau === 'beg' || people[p].niveau === 'C';
-  // groepen: alleen de aanwezige leden, en alleen als er minstens 2 zijn
-  const groepen = [];
-  for (const gr of opts.groepen) {
-    const aanw = gr.map(id => idx.get(id)).filter(i => i !== undefined);
-    if (aanw.length >= 2) groepen.push(aanw);
+
+  // ervaren stuur: mag deze boot sturen, en heeft het vinkje ervaren (of sturen 3)
+  function isErvarenStuur(pi, b) {
+    const p = people[pi];
+    if (!kanSturen(pi, b)) return false;
+    if (p.stuur >= 3) return true;
+    return p.stuurErv;
   }
 
   // Strafscore. w = gewicht van harde regels (tijdens zoeken oplopend tot HARD).
@@ -319,135 +469,246 @@ function maakModel(echteBoten, mensen, opts) {
       c += pt;
       if (log) log.push({ pt, soort, tekst: tekst() });
     }
-    const cnt = new Array(boats.length).fill(0);
-    const beg = new Array(boats.length).fill(0);
-    const erv = new Array(boats.length).fill(0);
-    const begPlek = []; // [persoon, boot] van beginners glad
-    const kan = new Array(boats.length).fill(0);
-    const hard = new Array(boats.length).fill(0);
-    const rustig = new Array(boats.length).fill(0);
-    const wilStuur = new Array(boats.length).fill(0);
+    // gemiste dagvoorkeur: met 'moet' zwaar, oefenen apart zichtbaar
+    function dagGemist(p) {
+      const q = people[p];
+      if (q.verplicht) {
+        add(g.moet, 'moet', () => dagTekst(p));
+      } else if (q.voorkeur.startsWith('o:')) {
+        add(g.dag, 'oefen', () => dagTekst(p));
+      } else {
+        add(g.dag, 'dag', () => dagTekst(p));
+      }
+    }
+    const nB = boats.length;
+    const cnt = new Array(nB).fill(0);
+    const onbev = new Array(nB).fill(0);     // zonder de juiste roeibevoegdheid
+    const onerv = new Array(nB).fill(0);     // onervaren of onbevoegd in gladde boot
+    const erv = new Array(nB).fill(0);       // ervaren gladde roeiers in gladde boot
+    const stuurders = new Array(nB).fill(0); // mensen die deze boot mogen sturen
+    const begeleiders = new Array(nB).fill(0);
+    const skiffOk = new Array(nB).fill(0);   // met voldoende skiffbevoegdheid
+    const hard = new Array(nB).fill(0);
+    const rustig = new Array(nB).fill(0);
+    const voet = new Array(nB).fill(0);
+    const wilStuur = new Array(nB).fill(0);
+    const lerend = new Array(nB).fill(0);    // lerende sturen (oefenen met sturen)
+    const ervStuur = new Array(nB).fill(0);  // ervaren sturen (voor moeilijke omstandigheden)
+    const oefenGlad = new Array(nB).fill(0); // scullen 1 die in een gladde boot oefent
+    const alleenStuur = new Array(nB).fill(0); // kan hier niet roeien (te laag niveau) maar wel sturen
     // niet ingedeeld: tijdens het zoeken 100, bij de eindscore KANT
     let kant = 100;
     if (w >= HARD) kant = KANT;
+
     for (let p = 0; p < nP; p++) {
       const s = pos[p];
-      const moet = people[p].verplicht ? ' (moet)' : '';
+      const q = people[p];
       if (s < 0) {
         add(kant, 'kant', () => naam(p) + ' is niet ingedeeld');
-        if (wil[p]) add(g.voorkeur, 'voorkeur', () => naam(p) + ': voorkeur niet gehaald' + moet);
+        if (wil[p]) dagGemist(p);
         continue;
       }
       const bi = slots[s].b;
+      const b = boats[bi];
       cnt[bi]++;
       if (!el[p][s] && !mag(p, s, true)) {
-        add(w, 'regel', () => naam(p) + ' mag niet op deze plaats in ' + boats[bi].naam);
+        add(w, 'regel', () => naam(p) + ' mag niet in ' + b.naam);
       }
-      if (slots[s].r && isBeg(p) && boats[bi].mat === 'glad') beg[bi]++;
-      if (people[p].niveau === 'erv') erv[bi]++;
-      if (people[p].niveau === 'beg') begPlek.push([p, bi]);
-      if (slots[s].r && kanSturen(p, boats[bi])) kan[bi]++;
-      if (people[p].tempo === 'hard') hard[bi]++;
-      if (people[p].tempo === 'rustig') rustig[bi]++;
-      if (people[p].voorkeur === 'stuur') wilStuur[bi]++;
-      // gladde roeier in C-boot: mag, maar liever niet (tenzij diegene dat niet erg vindt)
-      const glad = people[p].niveau === 'beg' || people[p].niveau === 'erv';
-      if (glad && boats[bi].mat === 'C' && !boats[bi].skiff && !people[p].cOk) {
-        if (people[p].niveau === 'beg') {
-          add(g.cbootBeg, 'cboot', () => naam(p) + ' (beginner glad) zit in C-boot ' + boats[bi].naam);
+      if (b.skiff) {
+        if (q.voorkeur !== 't:skiff' && !q.graagIn.includes('skiff')) {
+          add(g.skiff, 'skiff', () => naam(p) + ' skifft zonder dat te willen');
+        }
+        // bij moeilijke omstandigheden liever niet skiffen
+        if (opts.moeilijk) add(g.zwaarSkiff, 'moeilijk', () => naam(p) + ' skifft bij moeilijke omstandigheden');
+        if (q.voorkeur !== 't:skiff' && q.graagIn.some(t => tweeTypes.has(t))) {
+          // wie skiff én een tweetje graag doet: het tweetje heeft iets meer voorkeur
+          add(g.skiffTwee, 'skiff', () => naam(p) + ' skifft, terwijl een tweetje iets meer voorkeur heeft');
+        }
+      } else if (isLerendeStuur(p, b)) {
+        // lerende stuur: roeit niet mee, telt niet als (on)bevoegde roeier
+        lerend[bi]++;
+        if (kanSturen(p, b)) stuurders[bi]++;
+      } else if (b.sturen === 'stuurman' && q.roei < roeiNodig(b) && kanSturen(p, b) && !wilRoeienHier(p, s)) {
+        // te laag roeiniveau voor deze boot, maar kan sturen: telt als de stuur
+        alleenStuur[bi]++;
+        stuurders[bi]++;
+        if (isErvarenStuur(p, b)) ervStuur[bi]++;
+        if (kanBegeleiden(p, b)) begeleiders[bi]++;
+      } else {
+        if (q.roei < roeiNodig(b)) onbev[bi]++;
+        if (b.mat === 'glad' && q.roei === 1) oefenGlad[bi]++;
+        if (b.mat === 'glad') {
+          if (q.roei === 2 && q.roeiErv) {
+            erv[bi]++;
+          } else {
+            onerv[bi]++;
+          }
+        }
+        if (kanSturen(p, b)) stuurders[bi]++;
+        if (isErvarenStuur(p, b)) ervStuur[bi]++;
+        if (kanBegeleiden(p, b)) begeleiders[bi]++;
+        // skiffbevoegd; bij boegstuur moet die ook vanaf de boeg sturen
+        if (q.skiffNiv >= b.skiffMin && (b.sturen !== 'boeg' || kanSturen(p, b))) skiffOk[bi]++;
+        if (q.tempo === 'hard') hard[bi]++;
+        if (q.tempo === 'rustig') rustig[bi]++;
+        if (q.voetstuur) voet[bi]++;
+        if (q.voorkeur === 'stuur') wilStuur[bi]++;
+        // gladde roeier in een C-boot
+        if (q.roei === 2 && b.mat !== 'glad') {
+          let waarin = 'C-boot ';
+          if (b.mat === 'D') waarin = 'wherry ';
+          if (q.cOk) {
+            add(g.cbootOk, 'cbootOk', () => naam(p) + ' (glad, C-boot ok) zit in ' + waarin + b.naam);
+          } else if (q.roeiErv) {
+            add(g.cbootErv, 'cboot', () => naam(p) + ' (ervaren glad) zit in ' + waarin + b.naam);
+            // bij moeilijke omstandigheden blijven ervaren gladde roeiers glad roeien
+            if (opts.moeilijk) add(g.zwaarGladC, 'moeilijk', () => naam(p) + ' (ervaren glad) zit in ' + waarin + b.naam + ' bij moeilijke omstandigheden');
+          } else {
+            add(g.cbootOnerv, 'cboot', () => naam(p) + ' (glad) zit in ' + waarin + b.naam);
+          }
+        }
+      }
+      // voorkeur van de dag
+      if (wil[p] && !wil[p](s)) dagGemist(p);
+      // persoonlijke voorkeuren (licht)
+      if (graag[p].length && !graag[p].includes(b.type)) {
+        add(persGewicht[p], 'pers', () => naam(p) + ' zit niet in een ' + graag[p].join(' of '));
+      }
+      if (q.nietIn.includes(b.type)) {
+        add(g.pers, 'pers', () => naam(p) + ' zit liever niet in een ' + b.type);
+      }
+    }
+
+    // wil oefenen met sturen: een lerende stuur zonder begeleider aan boord mag niet
+    for (let p = 0; p < nP; p++) {
+      const q = people[p];
+      if (!q.oefenStuur) continue;
+      const s = pos[p];
+      if (s >= 0 && isLerendeStuur(p, boats[slots[s].b]) && begeleiders[slots[s].b] === 0) {
+        add(w, 'regel', () => naam(p) + ' stuurt zonder ervaren begeleider in ' + boats[slots[s].b].naam);
+      }
+    }
+
+    for (let b = 0; b < nB; b++) {
+      // een acht die vandaag aan staat, moet sterk de voorkeur hebben
+      if (cnt[b] === 0 && !boats[b].skiff && boats[b].plaatsen >= 8) {
+        add(g.acht, 'acht', () => boats[b].naam + ' is niet gebruikt');
+      }
+      if (cnt[b] === 0) continue;
+      const bt = boats[b];
+      // boot vol (of 1 gat als dat mag)
+      const metGat = bt.gat && cap[b] - cnt[b] === 1;
+      if (metGat) {
+        add(g.gat, 'gat', () => bt.naam + ' vaart met 1 gat');
+      } else if (cnt[b] < cap[b]) {
+        add(w * (cap[b] - cnt[b]), 'regel', () => bt.naam + ' is niet vol (' + (cap[b] - cnt[b]) + ' leeg)');
+      }
+      if (bt.skiff) continue;
+      // veiligheid: iemand die mag sturen
+      if (stuurders[b] === 0) {
+        add(w, 'regel', () => 'In ' + bt.naam + ' zit niemand die mag sturen');
+      }
+      // moeilijke omstandigheden: ervaren stuur aan boord (een lerende stuur telt niet),
+      // en zo min mogelijk roeiers zonder de juiste roeibevoegdheid
+      if (opts.moeilijk && cnt[b] > 0) {
+        if (bt.stuurNodig > 0 && (ervStuur[b] === 0 || lerend[b] > 0)) {
+          add(g.zwaarStuur, 'moeilijk', () => 'In ' + bt.naam + ' zit geen ervaren stuur');
+        }
+        // gladde boot liefst alleen ervaren (niet bij een acht: daar tellen alleen de bevoegdheden)
+        if (bt.mat === 'glad' && bt.plaatsen < 8 && onerv[b] > 0) {
+          add(g.zwaarOnerv * onerv[b], 'moeilijkKlein', () => bt.naam + ': ' + onerv[b] + ' onervaren bij moeilijke omstandigheden');
+        }
+        if (onbev[b] > 0) {
+          let tekst = 'In ' + bt.naam + ' roeien ' + onbev[b] + ' mensen zonder de juiste roeibevoegdheid';
+          if (onbev[b] === 1) tekst = 'In ' + bt.naam + ' roeit 1 persoon zonder de juiste roeibevoegdheid';
+          add(g.zwaarOnbev * onbev[b], 'moeilijk', () => tekst);
+        }
+      }
+      // er is maar één stuurplek: wie alleen kan sturen en daar niet past, roeit onbevoegd mee
+      const stuurPlek = lerend[b] > 0 ? 0 : 1;
+      if (alleenStuur[b] > stuurPlek) {
+        const extra = alleenStuur[b] - stuurPlek;
+        if (bt.mat === 'glad') {
+          add(w * extra, 'regel', () => 'In ' + bt.naam + ' zitten te veel mensen die niet glad mogen roeien');
         } else {
-          add(g.cboot, 'cboot', () => naam(p) + ' (glad) zit in C-boot ' + boats[bi].naam);
+          onbev[b] += extra;
         }
       }
-      // liever niet in dit type boot
-      if (people[p].nietIn && people[p].nietIn.includes(boats[bi].type)) {
-        add(g.nietin, 'nietin', () => naam(p) + ' zit liever niet in een ' + boats[bi].type);
+      // half sturen: er moet nog iemand aan boord zijn die kan sturen (om te wisselen)
+      for (const p of halfIdx) {
+        const s = pos[p];
+        if (s < 0 || slots[s].b !== b || !wil[p](s)) continue;
+        if (stuurders[b] < 2) {
+          if (people[p].verplicht) {
+            add(g.moet, 'moet', () => naam(p) + ' kan vandaag niet half sturen (geen tweede stuur aan boord)');
+          } else {
+            add(g.dag, 'dag', () => naam(p) + ' kan vandaag niet half sturen (geen tweede stuur aan boord)');
+          }
+        }
       }
-      if (wil[p] && !wil[p](s)) add(g.voorkeur, 'voorkeur', () => naam(p) + ': voorkeur niet gehaald' + moet);
-      if (boats[bi].skiff && people[p].voorkeur !== 't:skiff') {
-        add(g.skiff, 'skiff', () => naam(p) + ' skifft zonder dat als voorkeur te hebben');
+      // hooguit één lerende stuur per boot
+      if (lerend[b] > 1) {
+        add(w * (lerend[b] - 1), 'regel', () => 'Meer dan één lerende stuur in ' + bt.naam);
+      }
+      // maximum aantal onbevoegden
+      if (onbev[b] > bt.maxOnbev) {
+        add(w * (onbev[b] - bt.maxOnbev), 'regel', () => 'Te veel onbevoegden in ' + bt.naam);
+      }
+      // dubbeltwee: alleen ervaren scullen 2, of (met vinkje) hooguit 1 onervaren
+      if (bt.mat === 'glad' && bt.plaatsen === 2 && onerv[b] > dubbelMax) {
+        add(w * (onerv[b] - dubbelMax), 'regel', () => 'Te veel onervaren roeiers in dubbeltwee ' + bt.naam);
+      }
+      // skiffbevoegdheid voor minstens één roeier (bijv. Crex Crex)
+      if (bt.skiffMin > 0 && bt.skiffWie === 'een' && skiffOk[b] === 0) {
+        let tekst = 'In ' + bt.naam + ' heeft niemand skiffen ' + bt.skiffMin;
+        if (bt.sturen === 'boeg') tekst += ' die vanaf de boeg kan sturen';
+        add(w, 'regel', () => tekst);
+      }
+      // wherry alleen als het niet anders kan
+      // (een wherry die voorkeursboot is, kost niets)
+      if (bt.mat === 'D' && bt.gebruik !== 'voorkeur') add(g.wherry, 'wherry', () => 'Wherry ' + bt.naam + ' is gebruikt');
+      // wie glad oefent, liefst met ervaren roeiers om zich heen
+      if (oefenGlad[b] > 0 && onerv[b] > oefenGlad[b]) {
+        const anderen = onerv[b] - oefenGlad[b];
+        add(g.oefenOnerv * anderen, 'mix', () => bt.naam + ': weinig ervaring aan boord');
+      }
+      // mix in gladde boten: liefst hooguit 1 onervaren, of anders 1 à 2 ervaren erbij
+      // (niet bij een acht: daar tellen alleen de roeibevoegdheden)
+      if (bt.mat === 'glad' && bt.plaatsen < 8 && onerv[b] >= 2) {
+        if (erv[b] === 0) {
+          add(g.mix0, 'mix', () => bt.naam + ': weinig ervaring aan boord');
+        } else if (erv[b] === 1) {
+          add(g.mix1, 'mix', () => bt.naam + ': weinig ervaring aan boord');
+        } else {
+          add(g.mix2, 'mixKlein', () => bt.naam + ': ' + onerv[b] + ' onervaren en ' + erv[b] + ' ervaren');
+        }
+      }
+      // flexboot zonder voetsturer en zonder vrijwillige stuur
+      if (bt.sturen === 'flex' && voet[b] === 0 && wilStuur[b] === 0) {
+        add(g.flex, 'flex', () => bt.naam + ' vaart met stuurman (niemand met voetstuur)');
       }
     }
-    for (let b = 0; b < boats.length; b++) {
-      // boot met 'gat mag': één lege roeiplek kost g.gat in plaats van een harde regel
-      const metGat = boats[b].gat && cap[b] - cnt[b] === 1;
-      if (cnt[b] > 0 && metGat) {
-        add(g.gat, 'gat', () => boats[b].naam + ' vaart met 1 gat');
-      } else if (cnt[b] > 0 && cnt[b] < cap[b]) {
-        add(w * (cap[b] - cnt[b]), 'regel', () => boats[b].naam + ' is niet vol (' + (cap[b] - cnt[b]) + ' leeg)');
-      }
-      if (cnt[b] > 0 && kan[b] === 0 && (boats[b].sturen === 'boeg' || boats[b].sturen === 'voet')) {
-        const hoe = boats[b].sturen === 'boeg' ? 'vanaf de boeg' : 'met voetstuur';
-        add(w, 'regel', () => 'In ' + boats[b].naam + ' kan niemand ' + hoe + ' sturen');
-      }
-      // flexboot zonder voetsturer en zonder vrijwillige stuur: met stuurman, dus 3 roeiers
-      if (cnt[b] > 0 && boats[b].sturen === 'flex' && kan[b] === 0 && wilStuur[b] === 0) {
-        add(g.flex, 'flex', () => boats[b].naam + ' vaart met stuurman (niemand met voetstuur)');
-      }
-      // hard en rustig in één boot (per boot, niet per persoon)
-      if (hard[b] > 0 && rustig[b] > 0 && !boats[b].skiff) {
-        add(g.tempo, 'tempo', () => 'Hard en rustig samen in ' + boats[b].naam);
+    // hard en rustig (persoonlijk, licht): de kleinste groep is 'overstemd'
+    for (let p = 0; p < nP; p++) {
+      const s = pos[p];
+      if (s < 0) continue;
+      const b = slots[s].b;
+      if (boats[b].skiff || hard[b] === 0 || rustig[b] === 0) continue;
+      let minderheid = 'rustig';
+      if (hard[b] < rustig[b]) minderheid = 'hard';
+      if (people[p].tempo === minderheid) {
+        add(g.pers, 'pers', () => naam(p) + ' roeit liever ' + minderheid + ' (rest van de boot niet)');
       }
     }
-    // beginners: maximum per boot, behalve in de beginnersboot (daar wel een ervaren glad bij)
-    const bb = beginnersBoot(beg);
-    for (let b = 0; b < boats.length; b++) {
-      if (b !== bb && beg[b] > maxBeg) {
-        add(w * (beg[b] - maxBeg), 'regel', () => 'Te veel beginners in ' + boats[b].naam);
-      }
-      if (b === bb && beg[b] > maxBeg && erv[b] === 0) {
-        add(w, 'regel', () => 'Geen ervaren gladde roeier in beginnersboot ' + boats[b].naam);
-      }
-    }
-    if (bb >= 0) {
-      for (const [p, b] of begPlek) {
-        if (b !== bb) add(g.oefen, 'oefen', () => naam(p) + ' zit niet in de beginnersboot');
-      }
-    }
-    for (const [a, b] of paren) {
-      if (pos[a] >= 0 && pos[b] >= 0 && slots[pos[a]].b === slots[pos[b]].b) {
-        add(w, 'regel', () => naam(a) + ' en ' + naam(b) + ' zitten samen, dat mag niet');
-      }
-    }
-    // voorkeursboot: leeg terwijl een andere boot van hetzelfde materiaal wel vaart
-    for (let b = 0; b < boats.length; b++) {
+    // voorkeursboot: liefst altijd gebruiken (licht, dus niet ten koste van andere zaken)
+    for (let b = 0; b < nB; b++) {
       if (boats[b].gebruik !== 'voorkeur' || cnt[b] > 0) continue;
-      let ander = -1;
-      for (let x = 0; x < boats.length; x++) {
-        const bx = boats[x];
-        if (cnt[x] > 0 && !bx.skiff && bx.mat === boats[b].mat && bx.gebruik !== 'voorkeur') ander = x;
-      }
-      if (ander >= 0) {
-        add(g.voorkeursboot, 'voorkeursboot', () => 'Voorkeursboot ' + boats[b].naam + ' leeg, wel ' + boats[ander].naam + ' gebruikt');
-      }
-    }
-    // groep: iedereen die niet in de boot zit waar de meeste groepsleden zitten
-    for (const gr of groepen) {
-      // boot met de meeste groepsleden zoeken
-      let besteBoot = -1;
-      let meeste = 0;
-      for (const p of gr) {
-        if (pos[p] < 0) continue;
-        const b = slots[pos[p]].b;
-        let n = 0;
-        for (const q of gr) {
-          if (pos[q] >= 0 && slots[pos[q]].b === b) n++;
-        }
-        if (n > meeste) {
-          meeste = n;
-          besteBoot = b;
-        }
-      }
-      for (const p of gr) {
-        if (pos[p] < 0 || slots[pos[p]].b !== besteBoot) {
-          add(g.groep, 'groep', () => naam(p) + ' zit niet bij de rest van de groep');
-        }
-      }
+      add(g.voorkeursboot, 'voorkeursboot', () => 'Voorkeursboot ' + boats[b].naam + ' is niet gebruikt');
     }
     return c;
   }
 
-  // Boten met een overtreding: iedereen die niet vastgezet is eruit
+  // Boten met een overtreding van de veiligheid: iedereen die niet vastgezet is eruit
   function repareer(pos, vast) {
     let veranderd = true;
     while (veranderd) {
@@ -456,21 +717,25 @@ function maakModel(echteBoten, mensen, opts) {
       for (let p = 0; p < nP; p++) {
         if (pos[p] >= 0) leden[slots[pos[p]].b].push(p);
       }
-      const begAll = leden.map((l, b) => l.filter(p => isBeg(p) && boats[b].mat === 'glad').length);
-      const bb = beginnersBoot(begAll);
       for (let b = 0; b < boats.length; b++) {
         const l = leden[b];
         if (l.length === 0) continue;
+        const bt = boats[b];
         let fout = l.length < cap[b];
-        if (boats[b].gat && cap[b] - l.length === 1) fout = false;
-        const nBeg = begAll[b];
-        if (b !== bb && nBeg > maxBeg) fout = true;
-        if (b === bb && nBeg > maxBeg && !l.some(p => people[p].niveau === 'erv')) fout = true;
-        if (boats[b].sturen === 'boeg' || boats[b].sturen === 'voet') {
-          if (!l.some(p => slots[pos[p]].r && kanSturen(p, boats[b]))) fout = true;
-        }
-        for (const [x, y] of paren) {
-          if (l.includes(x) && l.includes(y)) fout = true;
+        if (bt.gat && cap[b] - l.length === 1) fout = false;
+        if (!bt.skiff) {
+          if (!l.some(p => kanSturen(p, bt))) fout = true;
+          const roeiers = l.filter(p => !isLerendeStuur(p, bt));
+          if (roeiers.filter(p => people[p].roei < roeiNodig(bt)).length > bt.maxOnbev) fout = true;
+          const lerenden = l.filter(p => isLerendeStuur(p, bt));
+          if (lerenden.length > 1) fout = true;
+          if (lerenden.length && !l.some(p => kanBegeleiden(p, bt))) fout = true;
+          const skiffer = p => people[p].skiffNiv >= bt.skiffMin && (bt.sturen !== 'boeg' || kanSturen(p, bt));
+          if (bt.skiffMin > 0 && bt.skiffWie === 'een' && !l.some(skiffer)) fout = true;
+          if (bt.mat === 'glad' && bt.plaatsen === 2) {
+            const onervaren = l.filter(p => !(people[p].roei === 2 && people[p].roeiErv)).length;
+            if (onervaren > dubbelMax) fout = true;
+          }
         }
         if (fout) {
           for (const p of l) {
@@ -484,7 +749,7 @@ function maakModel(echteBoten, mensen, opts) {
     }
   }
 
-  return { boats, people, slots, el, opties, kosten, repareer, kanSturen, HARD };
+  return { boats, people, slots, el, opties, kosten, repareer, kanSturen, kanBegeleiden, isLerendeStuur, isErvarenStuur, HARD };
 }
 
 // Stap 2: zoeken met simulated annealing
@@ -534,24 +799,35 @@ function zoek(m, vast, schaal = 1) {
   function anneal(pos, occ, n, T0, T1, w0, w1) {
     let T = T0;
     const factor = Math.pow(T1 / T0, 1 / n);
+    // de huidige score onthouden: scheelt de helft van het rekenwerk.
+    // het gewicht van de harde regels loopt in stapjes op (elke 50 stappen)
+    let wNu = -1;
+    let kostNu = 0;
     for (let it = 0; it < n; it++) {
       T *= factor;
       // af en toe: tussenstand repareren en onthouden als die de beste is
       if (it % 200 === 0) bewaar(pos);
-      const w = w0 + (w1 - w0) * (it / n);
+      const w = w0 + (w1 - w0) * (Math.floor(it / 50) * 50 / n);
+      if (w !== wNu) {
+        wNu = w;
+        kostNu = m.kosten(pos, w, null);
+      }
       // soms: twee hele ploegen van boot wisselen
       if (bootParen.length && Math.random() < 0.05) {
         const [a, b] = bootParen[Math.floor(Math.random() * bootParen.length)];
-        const voor = m.kosten(pos, w, null);
         if (wisselBoten(pos, occ, a, b)) {
-          const d = m.kosten(pos, w, null) - voor;
-          if (d > 0 && Math.random() >= Math.exp(-d / T)) wisselBoten(pos, occ, a, b);
+          const nieuw = m.kosten(pos, w, null);
+          const d = nieuw - kostNu;
+          if (d > 0 && Math.random() >= Math.exp(-d / T)) {
+            wisselBoten(pos, occ, a, b);
+          } else {
+            kostNu = nieuw;
+          }
         }
         continue;
       }
       const p = Math.floor(Math.random() * nP);
       if (vast.has(p)) continue;
-      const huidig = m.kosten(pos, w, null);
       let doel;
       if (Math.random() < 0.1 || m.opties[p].length === 0) {
         doel = -1;
@@ -569,13 +845,15 @@ function zoek(m, vast, schaal = 1) {
       if (oud >= 0) occ[oud] = q;
       if (q >= 0) pos[q] = oud;
       const nieuw = m.kosten(pos, w, null);
-      const d = nieuw - huidig;
+      const d = nieuw - kostNu;
       if (d > 0 && Math.random() >= Math.exp(-d / T)) {
         // terugdraaien
         pos[p] = oud;
         if (oud >= 0) occ[oud] = p;
         if (doel >= 0) occ[doel] = q;
         if (q >= 0) pos[q] = doel;
+      } else {
+        kostNu = nieuw;
       }
     }
   }
@@ -714,7 +992,19 @@ function zoek(m, vast, schaal = 1) {
 // Stap 3: eerst kiezen welke boten varen, dan per keuze indelen.
 // Lastig voor gewoon zoeken: een hele ploeg van kleine boten naar een grote boot verhuizen.
 // Daarom: alle combinaties van boten die qua plaatsen passen, de beste paar uitproberen.
+// Zoekt eerst normaal. Zit er daarna nog iets groots in (gat, niet ingedeeld, regel gebroken),
+// dan nog een keer grondiger zoeken (meer bootcombinaties, langer) en de beste houden.
 function zoekSlim(boats, people, opts, vastKeyNaarSlot, schaal = 1) {
+  const eerste = zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal);
+  const g = Object.assign({}, STANDAARD_GEWICHTEN, opts.gewichten || {});
+  const kost1 = eerste.m.kosten(eerste.pos, HARD, null);
+  if (kost1 < g.gat) return eerste;
+  const tweede = zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal * 2);
+  const kost2 = tweede.m.kosten(tweede.pos, HARD, null);
+  if (kost2 < kost1) return tweede;
+  return eerste;
+}
+function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
   const m = maakModel(boats, people, opts);
   const g = Object.assign({}, STANDAARD_GEWICHTEN, opts.gewichten || {});
   const vastVan = mm => {
@@ -737,15 +1027,28 @@ function zoekSlim(boats, people, opts, vastKeyNaarSlot, schaal = 1) {
   const n = people.length;
   if (boats.length > 16) return { m, pos: beste };
   const cap = b => b.plaatsen + (b.sturen === 'stuurman' ? 1 : 0);
-  const glad = p => p.niveau === 'beg' || p.niveau === 'erv';
-  const maxBegOpt = opts.maxBeg;
-  const nGlad = people.filter(glad).length;
-  const nSkiff = people.filter(p => p.voorkeur === 't:skiff' || (opts.skiffAan && p.skiff)).length;
   // tellingen voor de schatting per combinatie
-  const nGladNietOk = people.filter(p => glad(p) && !p.cOk).length;
-  const nErv = people.filter(p => p.niveau === 'erv').length;
-  const nBeg = people.filter(p => p.niveau === 'beg').length;
-  const nAlleenC = people.filter(p => p.niveau === 'nieuw' || (p.niveau === 'C' && !(p.voorkeur || '').startsWith('b:'))).length;
+  // roeier met scullen 1 die vandaag glad wil (oefenen, of een glad type/boot als voorkeur)
+  function isGladDag(p) {
+    const v = p.voorkeur || '';
+    if (opts.moeilijk) return false;
+    if (v.startsWith('o:glad')) return true;
+    if (v.startsWith('t:')) return boats.some(b => b.mat === 'glad' && b.type === v.slice(2));
+    if (v.startsWith('b:')) return boats.some(b => b.mat === 'glad' && b.id === v.slice(2));
+    return false;
+  }
+  const nSkiff = m.people.filter(p => m.opties[p.idx].some(s => m.boats[m.slots[s].b].skiff)).length;
+  const nGladKan = people.filter(p => p.roei === 2 || (p.roei === 1 && isGladDag(p))).length;
+  const nAlleenC = people.filter(p => p.roei === 0 || (p.roei === 1 && !isGladDag(p))).length;
+  const nAlleenCStuur = people.filter(p => (p.roei === 0 || (p.roei === 1 && !isGladDag(p))) && (p.stuur | 0) >= 1).length;
+  const nGladOk = people.filter(p => p.roei === 2 && p.cOk).length;
+  const nGlad = people.filter(p => p.roei === 2).length;
+  const nDiep = people.filter(p => p.diep).length;
+  const nStuur = [0, 1, 2, 3].map(L => people.filter(p => (p.stuur | 0) >= L).length);
+  const isErvStuur = p => (p.stuur | 0) >= 3 || ((p.stuur | 0) >= 1 && p.stuurErv);
+  const nErvStuur = people.filter(isErvStuur).length;
+  const nErvGlad = people.filter(p => isErvStuur(p) && (p.roei === 2 || (p.roei === 1 && isGladDag(p)))).length;
+  const nErvGladErv = people.filter(p => isErvStuur(p) && p.roei === 2 && p.roeiErv).length;
   const nBoeg = people.filter(p => p.boegstuur).length;
   const nVoet = people.filter(p => p.voetstuur).length;
   // boten met vastgezette mensen moeten erin
@@ -756,68 +1059,177 @@ function zoekSlim(boats, people, opts, vastKeyNaarSlot, schaal = 1) {
     const bi = boats.findIndex(b => b.id === id);
     if (bi >= 0) moetBoot.add(bi);
   }
+  const stuurNodig = b => stuurNodigVan(b);
   const keuzes = [];
   for (let mask = 1; mask < (1 << boats.length); mask++) {
     let plaatsen = 0;
     let gaten = 0;
     let gladPlek = 0;
-    let gladBoten = 0;
+    let diepPlek = 0;
     let boegBoten = 0;
     let voetBoten = 0;
+    const stuurBoten = [0, 0, 0, 0];
     let schatting = 0;
     let ok = true;
     for (const b of moetBoot) if (!(mask >> b & 1)) ok = false;
     if (!ok) continue;
     for (let b = 0; b < boats.length; b++) {
       if (!(mask >> b & 1)) continue;
-      const c = cap(boats[b]);
+      const bt = boats[b];
+      const c = cap(bt);
       plaatsen += c;
-      if (boats[b].gat) gaten++;
-      if (boats[b].mat === 'glad') {
-        gladPlek += c;
-        gladBoten++;
-      }
-      if (boats[b].sturen === 'boeg') boegBoten++;
-      if (boats[b].sturen === 'voet') voetBoten++;
-    }
-    // voorkeursboot niet gekozen terwijl een andere boot van hetzelfde materiaal wel
-    for (let b = 0; b < boats.length; b++) {
-      if (boats[b].gebruik !== 'voorkeur' || (mask >> b & 1)) continue;
-      for (let x = 0; x < boats.length; x++) {
-        if ((mask >> x & 1) && boats[x].mat === boats[b].mat && boats[x].gebruik !== 'voorkeur') {
-          schatting += g.voorkeursboot;
-          break;
-        }
+      if (bt.gat) gaten++;
+      if (bt.mat === 'glad') gladPlek += c;
+      if (bt.diep && bt.mat !== 'glad') diepPlek += c;
+      if (bt.mat === 'D' && bt.gebruik !== 'voorkeur') schatting += g.wherry;
+      if (bt.sturen === 'boeg') boegBoten++;
+      if (bt.sturen === 'voet') voetBoten++;
+      for (let L = 1; L <= stuurNodig(bt); L++) stuurBoten[L]++;
+      // Pica Pica e.d.: iedereen skiffbevoegd
+      if (bt.skiffWie === 'alle' && (bt.skiffMin | 0) > 0 && stuurNodigVan(bt) === 0) {
+        if (people.filter(p => (p.skiffNiv | 0) >= bt.skiffMin).length < c) ok = false;
       }
     }
+    if (!ok) continue;
     // past het? (gaten mogen leeg blijven, overige mensen kunnen eventueel skiffen)
     if (plaatsen - gaten > n) continue;
     if (plaatsen + nSkiff < n) continue;
-    if (gladPlek > nGlad + nSkiff) continue;
-    // C-roeiers en beginners zonder proef moeten in C-boten passen
-    if (nAlleenC > plaatsen - gladPlek + nSkiff) continue;
-    // gladde plaatsen die niet door beginners gevuld mogen worden, vragen ervaren roeiers
-    if (!opts.begSamen && gladPlek - Math.min(nBeg, gladBoten * maxBegOpt) > nErv) continue;
-    // genoeg mensen die boeg- of voetstuur kunnen?
+    // in gladde boten met stuurman kan de stuur ook iemand zonder gladbevoegdheid zijn
+    let gladStuurPlek = 0;
+    for (let b = 0; b < boats.length; b++) {
+      if ((mask >> b & 1) && boats[b].mat === 'glad' && boats[b].sturen === 'stuurman') gladStuurPlek++;
+    }
+    const gladStuurDoorC = Math.min(gladStuurPlek, nAlleenCStuur);
+    if (gladPlek - gladStuurDoorC > nGladKan + nSkiff) continue;
+    if (nAlleenC - gladStuurDoorC > plaatsen - gladPlek + nSkiff) continue;
+    if (nDiep > diepPlek) continue;
+    // genoeg sturers per niveau, en boeg-/voetstuurders
+    let stuurOk = true;
+    for (let L = 1; L <= 3; L++) if (stuurBoten[L] > nStuur[L]) stuurOk = false;
+    if (!stuurOk) continue;
+    for (let b = 0; b < boats.length; b++) {
+      if (!(mask >> b & 1) && boats[b].plaatsen >= 8) schatting += g.acht;
+    }
+    // moeilijke omstandigheden: genoeg ervaren sturen voor alle gestuurde boten?
+    // ervaren sturen die glad kunnen roeien zijn misschien al nodig in de gladde boten
+    if (opts.moeilijk) {
+      let gestuurdGlad = 0;
+      let gestuurdC = 0;
+      for (let b = 0; b < boats.length; b++) {
+        if (!(mask >> b & 1) || stuurNodig(boats[b]) === 0) continue;
+        if (boats[b].mat === 'glad') {
+          gestuurdGlad++;
+        } else {
+          gestuurdC++;
+        }
+      }
+      // gladde plekken die alleen nog door ervaren sturen gevuld kunnen worden
+      const gedwongen = gladPlek - (nGladKan - nErvGlad);
+      let inGlad = Math.max(gestuurdGlad, gedwongen);
+      if (inGlad > nErvGlad) inGlad = nErvGlad;
+      if (inGlad < 0) inGlad = 0;
+      const tekortGlad = Math.max(0, gestuurdGlad - nErvGlad);
+      // ervaren gladde roeiers blijven glad roeien zolang er gladde plekken zijn
+      const gladErvInGlad = Math.min(nErvGladErv, gladPlek);
+      const ervC = nErvStuur - nErvGlad;
+      const ervOnervGlad = nErvGlad - nErvGladErv;
+      const overVoorC = ervC + (nErvGladErv - gladErvInGlad) + Math.max(0, ervOnervGlad - Math.max(0, inGlad - gladErvInGlad));
+      const tekortC = Math.max(0, gestuurdC - overVoorC);
+      schatting += g.zwaarStuur * (tekortGlad + tekortC);
+    }
     if (boegBoten > nBoeg || voetBoten > nVoet) continue;
+    // voorkeursboot niet gekozen
+    for (let b = 0; b < boats.length; b++) {
+      if (boats[b].gebruik === 'voorkeur' && !(mask >> b & 1)) schatting += g.voorkeursboot;
+    }
     schatting += Math.max(0, plaatsen - n) * g.gat;
-    // gladde roeiers (zonder 'C-boot ok') die niet in gladde boten passen, komen in een C-boot
-    schatting += Math.max(0, nGladNietOk - gladPlek) * g.cboot;
+    // gladde roeiers die niet in gladde boten passen, komen in een C-boot (eerst wie 'C-boot ok' heeft)
+    const teveel = Math.max(0, nGlad - gladPlek);
+    schatting += Math.min(teveel, nGladOk) * g.cbootOk + Math.max(0, teveel - nGladOk) * g.cbootOnerv;
+    // persoonlijke 'graag in': types die in deze combinatie helemaal niet voorkomen
+    const typesHier = new Set();
+    for (let b = 0; b < boats.length; b++) {
+      if (mask >> b & 1) typesHier.add(boats[b].type);
+    }
+    if (opts.skiffAan) typesHier.add('skiff');
+    for (const p of people) {
+      const lijst = (p.graagIn || []).filter(t => t !== 'skiff' || opts.skiffAan);
+      if (lijst.length && !lijst.some(t => typesHier.has(t))) {
+        if (p.geluk) {
+          schatting += g.pers * g.gelukFactor;
+        } else {
+          schatting += g.pers;
+        }
+      }
+    }
+    // dagvoorkeuren (type, oefenen, sturen) die in deze combinatie niet kunnen
+    for (const p of people) {
+      const v = p.voorkeur || '';
+      if (!v || v === 't:skiff') continue;
+      let kan = false;
+      for (let b = 0; b < boats.length; b++) {
+        if (!(mask >> b & 1)) continue;
+        const bt = boats[b];
+        if (v.startsWith('t:') && bt.type === v.slice(2)) kan = true;
+        if (v.startsWith('b:') && bt.id === v.slice(2)) kan = true;
+        if (v === 'o:glad4' && bt.mat === 'glad' && bt.plaatsen >= 3) kan = true;
+        if (v === 'o:glad2' && bt.mat === 'glad' && bt.plaatsen === 2) kan = true;
+        if (v === 'o:stuur' && bt.sturen === 'stuurman' && stuurNodig(bt) > (p.stuur | 0)) kan = true;
+        if ((v === 'stuur' || v === 'halfstuur') && (bt.sturen === 'stuurman' || bt.sturen === 'flex')) kan = true;
+      }
+      if (kan) continue;
+      if (p.verplicht) {
+        schatting += g.moet;
+      } else {
+        schatting += g.dag;
+      }
+    }
     keuzes.push({ mask, schatting });
   }
   keuzes.sort((a, b) => a.schatting - b.schatting);
-  const aantal = Math.min(8, keuzes.length);
+  // aantal bootcombinaties om uit te proberen (meer bij grondiger zoeken)
+  const aantal = Math.min(Math.round(8 * schaal), keuzes.length);
   const sleutelNaarSlot = new Map(m.slots.map((s, i) => [s.key, i]));
   for (let k = 0; k < aantal; k++) {
     const gekozen = boats.filter((b, i) => keuzes[k].mask >> i & 1);
     const sub = maakModel(gekozen, people, opts);
-    const subPos = zoek(sub, vastVan(sub), schaal * 0.15);
+    const subPos = zoek(sub, vastVan(sub), schaal * 0.3);
     // terug naar de plaatsen van het volledige model
     const pos = subPos.map(s => (s < 0 ? -1 : sleutelNaarSlot.get(sub.slots[s].key)));
     const kost = m.kosten(pos, HARD, null);
+    if (typeof process !== 'undefined' && process.env.DEBUGSLIM) console.log('mask', gekozen.map(b => b.naam).join(','), 'schatting', keuzes[k].schatting, 'kost', kost);
     if (kost < besteKost) {
       besteKost = kost;
       beste = pos;
+    }
+  }
+  // 3. polijsten: alle paren proberen te ruilen zolang het beter wordt
+  const vastM = vastVan(m);
+  let beter = true;
+  let rondes = 0;
+  while (beter && rondes < 20) {
+    beter = false;
+    rondes++;
+    for (let p = 0; p < n; p++) {
+      if (vastM.has(p)) continue;
+      for (let q = p + 1; q < n; q++) {
+        if (vastM.has(q)) continue;
+        const sp = beste[p];
+        const sq = beste[q];
+        if (sp === sq) continue;
+        // mag p op de plek van q en q op de plek van p?
+        if (sq >= 0 && !m.el[p][sq]) continue;
+        if (sp >= 0 && !m.el[q][sp]) continue;
+        const kopie = beste.slice();
+        kopie[p] = sq;
+        kopie[q] = sp;
+        const kost = m.kosten(kopie, HARD, null);
+        if (kost < besteKost) {
+          besteKost = kost;
+          beste = kopie;
+          beter = true;
+        }
+      }
     }
   }
   return { m, pos: beste };
@@ -854,7 +1266,7 @@ function voorbeeld() {
 const LIMIET = { tekst: 1000000, leden: 500, boten: 100, naam: 60, type: 20 };
 const NIVEAUS = ['nieuw', 'C', 'beg', 'erv'];
 const TEMPOS = ['', 'rustig', 'hard'];
-const MATERIALEN = ['C', 'glad'];
+const MATERIALEN = ['C', 'glad', 'D'];
 const STUURTYPES = ['stuurman', 'boeg', 'voet', 'flex', 'geen'];
 const geldigeId = x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x);
 
@@ -902,8 +1314,14 @@ function controleer(T) {
       plaatsen: getalVeld(b.plaatsen, 1, 8, 4, 'aantal roeiers'),
       sturen: keuzeVeld(b.sturen, STUURTYPES, 'stuurman', 'sturen'),
       gebruik: gebruik,
-      gat: !!b.gat,
-      vandaag: b.vandaag !== false
+      gat: !!b.gat && b.mat !== 'glad',
+      vandaag: b.vandaag !== false,
+      stuurNodig: getalVeld(b.stuurNodig, 1, 3, 1, 'stuurbevoegdheid boot'),
+      roeiNodig: getalVeld(b.roeiNodig, 0, 2, b.mat === 'glad' ? 2 : 1, 'roeibevoegdheid boot'),
+      skiffMin: getalVeld(b.skiffMin, 0, 2, 0, 'skiffbevoegdheid boot'),
+      skiffWie: keuzeVeld(b.skiffWie, ['een', 'alle'], 'een', 'skiffvoorwaarde'),
+      maxOnbev: getalVeld(b.maxOnbev, 0, 8, 2, 'maximum onbevoegden'),
+      diep: !!b.diep && b.mat !== 'glad'
     };
   });
   // leden
@@ -918,18 +1336,25 @@ function controleer(T) {
       if (!botenIds.has(voorkeur.slice(2))) voorkeur = ''; // boot bestaat niet (meer)
     } else if (voorkeur.startsWith('t:')) {
       tekstVeld(voorkeur.slice(2), LIMIET.type, 'voorkeurstype');
-    } else if (voorkeur !== '' && voorkeur !== 'stuur') {
+    } else if (!['', 'stuur', 'halfstuur', 'o:glad4', 'o:glad2', 'o:stuur'].includes(voorkeur)) {
       throw new Error('ongeldige voorkeur');
     }
     const nietIn = lijstVeld(l.nietIn, 30, 'liever niet in').map(t => tekstVeld(t, LIMIET.type, 'boottype'));
+    const graagIn = lijstVeld(l.graagIn, 30, 'graag in').map(t => tekstVeld(t, LIMIET.type, 'boottype'));
     return {
       id: l.id,
       naam: tekstVeld(l.naam, LIMIET.naam, 'naam'),
-      niveau: keuzeVeld(l.niveau, NIVEAUS, 'erv', 'niveau'),
+      roei: getalVeld(l.roei, 0, 2, 1, 'roeibevoegdheid'),
+      roeiErv: !!l.roeiErv,
+      stuur: getalVeld(l.stuur, 0, 3, 1, 'stuurbevoegdheid'),
+      stuurErv: !!l.stuurErv,
+      skiffNiv: getalVeld(l.skiffNiv, 0, 2, 0, 'skiffbevoegdheid'),
+      diep: !!l.diep,
       tempo: keuzeVeld(l.tempo, TEMPOS, '', 'tempo'),
       boegstuur: !!l.boegstuur,
       voetstuur: !!l.voetstuur,
-      skiff: !!l.skiff,
+      skiff: graagIn.includes('skiff'),
+      graagIn: graagIn,
       cOk: !!l.cOk,
       nietIn: nietIn,
       aanwezig: !!l.aanwezig,
@@ -963,6 +1388,7 @@ function controleer(T) {
     groepen: groepen,
     skiffAan: !!T.skiffAan,
     winter2x: T.winter2x !== false,
+    moeilijk: T.moeilijk === true,
     begSamen: !!T.begSamen,
     oefen: oefen,
     gewichten: gewichten,
@@ -1005,13 +1431,88 @@ function normaliseer(T) {
     }
     // geen reserveboten meer; voorkeur wordt bij de indeling gekozen
     if (!b.gebruik || b.gebruik === 'reserve') b.gebruik = 'normaal';
+    // versie 2: voorwaarden per boot
+    if (b.stuurNodig === undefined) {
+      if (b.plaatsen >= 8) {
+        b.stuurNodig = 3;
+      } else if (b.mat === 'glad') {
+        b.stuurNodig = 2;
+      } else {
+        b.stuurNodig = 1;
+      }
+    }
+    if (b.roeiNodig === undefined) {
+      if (b.mat === 'glad') {
+        b.roeiNodig = 2;
+      } else {
+        b.roeiNodig = 1;
+      }
+    }
+    if (b.skiffMin === undefined) b.skiffMin = 0;
+    if (b.skiffWie === undefined) b.skiffWie = 'een';
+    if (b.maxOnbev === undefined) {
+      if (b.plaatsen <= 3) {
+        b.maxOnbev = 1;
+      } else {
+        b.maxOnbev = 2;
+      }
+    }
+    if (b.diep === undefined) b.diep = false;
   });
   T.leden.forEach(p => {
     if (!p || typeof p !== 'object') return;
     if (p.boegstuur === undefined) p.boegstuur = false;
     if (p.voetstuur === undefined) p.voetstuur = false;
     if (p.skiff === undefined) p.skiff = false;
+    // oud skiff-vinkje omzetten naar 'graag in'
+    if (!Array.isArray(p.graagIn)) {
+      if (p.skiff) {
+        p.graagIn = ['skiff'];
+      } else {
+        p.graagIn = [];
+      }
+    }
     if (p.cOk === undefined) p.cOk = false;
+    // versie 2: bevoegdheden (afgeleid van het oude niveau)
+    if (p.roei === undefined) {
+      const oud = p.niveau || 'erv';
+      if (oud === 'nieuw') {
+        p.roei = 0;
+      } else if (oud === 'C') {
+        p.roei = 1;
+      } else {
+        p.roei = 2;
+      }
+      p.roeiErv = oud === 'erv';
+      if (oud === 'nieuw') {
+        p.stuur = 0;
+      } else if (oud === 'erv') {
+        p.stuur = 2;
+      } else {
+        p.stuur = 1;
+      }
+      p.stuurErv = false;
+      if (p.skiff && oud === 'erv') {
+        p.skiffNiv = 2;
+      } else {
+        p.skiffNiv = 0;
+      }
+    }
+    if (p.diep === undefined) p.diep = false;
+    // oude oefenvinkjes worden een dagvoorkeur
+    if (p.oefenRoei && !p.voorkeur) p.voorkeur = 'o:glad4';
+    if (p.oefenStuur && !p.voorkeur) p.voorkeur = 'o:stuur';
+    delete p.oefenRoei;
+    delete p.oefenStuur;
+    // voorkeur voor een bepaalde boot wordt een voorkeur voor het type van die boot
+    if (typeof p.voorkeur === 'string' && p.voorkeur.startsWith('b:')) {
+      const boot = T.boten.find(b => b && b.id === p.voorkeur.slice(2));
+      if (boot && boot.type) {
+        p.voorkeur = 't:' + boot.type;
+      } else {
+        p.voorkeur = '';
+      }
+    }
   });
   if (T.skiffAan === undefined) T.skiffAan = false;
   if (T.winter2x === undefined) T.winter2x = true;
@@ -1037,10 +1538,29 @@ const opt = (v, t, sel) => `<option value="${esc(v)}"${v === sel ? ' selected' :
 
 // ---------- Tab: Indeling ----------
 const GEW_LABEL = {
-  voorkeur: 'Voorkeur niet gehaald', cboot: 'Ervaren glad in C-boot', cbootBeg: 'Beginner glad in C-boot', groep: 'Groepslid niet bij groep',
-  tempo: 'Hard en rustig in één boot', voorkeursboot: 'Voorkeursboot leeg',
-  flex: 'Flexboot met stuurman', oefen: 'Beginner buiten oefenboot',
-  skiff: 'Skiff zonder voorkeur', gat: 'Boot vaart met 1 gat', nietin: 'Iemand in een type dat hij liever niet wil'
+  dag: 'Voorkeur van de dag (ook oefenen) niet gehaald, zonder moet',
+  moet: 'Voorkeur met moet niet gehaald',
+  wherry: 'Wherry (D) gebruikt',
+  zwaarStuur: 'Moeilijke omstandigheden: boot zonder ervaren stuur',
+  zwaarOnbev: 'Moeilijke omstandigheden: per roeier zonder juiste roeibevoegdheid',
+  zwaarGladC: 'Moeilijke omstandigheden: ervaren glad blijft glad (extra voor ervaren glad in C-boot)',
+  skiffTwee: 'Skiff, terwijl een gladde tweetje ook graag is (tweetje iets meer voorkeur)',
+  acht: 'Acht (bijv. Zilverreiger) staat aan maar is niet gebruikt',
+  zwaarOnerv: 'Moeilijke omstandigheden: per onervaren roeier in gladde boot',
+  cbootErv: 'Ervaren glad in C-boot',
+  cbootOnerv: 'Onervaren glad in C-boot',
+  cbootOk: 'Glad met C-boot ok in C-boot',
+  mix0: 'Gladde boot: 2+ onervaren, geen ervaren',
+  mix1: 'Gladde boot: 2+ onervaren, 1 ervaren',
+  mix2: 'Gladde boot: 2+ onervaren, 2+ ervaren',
+  oefenOnerv: 'Glad oefenen: per andere onervaren roeier in de boot',
+  pers: 'Persoonlijke voorkeur niet gehaald (licht)',
+  gelukAantal: 'Aantal geluksvogels per indeling',
+  gelukFactor: 'Geluksvogel: voorkeur telt zoveel keer zwaarder',
+  voorkeursboot: 'Voorkeursboot leeg',
+  flex: 'Flexboot met stuurman',
+  skiff: 'Skiff zonder voorkeur',
+  gat: 'Boot vaart met 1 gat'
 };
 function renderGewichten() {
   const g = Object.assign({}, STANDAARD_GEWICHTEN, S.gewichten || {});
@@ -1075,6 +1595,24 @@ $('#gewReset').onclick = () => {
   save(); renderGewichten();
   verversModel();
 };
+// korte tekst met de bevoegdheden, bijv. 'scullen 2 ervaren · sturen 2'
+function niveauTekst(p) {
+  const roei = ['geen roeibevoegdheid', 'scullen 1', 'scullen 2'][p.roei] + (p.roeiErv ? ' ervaren' : '');
+  let tekst = roei + ' · sturen ' + p.stuur + (p.stuurErv ? ' ervaren' : '');
+  if (p.diep) tekst += ' · diepe instap';
+  return tekst;
+}
+// oefenkeuzes in de dagvoorkeur (glad oefenen alleen met scullen 1, sturen met sturen 0 of 1)
+function oefenOpties(p) {
+  let h = '';
+  if (p.roei === 1) {
+    h += opt('o:glad4', 'Wil glad oefenen in een 4', p.voorkeur);
+    h += opt('o:glad2', 'Wil glad oefenen in een 2', p.voorkeur);
+  }
+  if (p.stuur <= 1) h += opt('o:stuur', 'Wil oefenen met sturen', p.voorkeur);
+  if (!h) return '';
+  return `<optgroup label="Oefenen">${h}</optgroup>`;
+}
 function renderDag() {
   renderGewichten();
   $('#begSamen').checked = !!S.begSamen;
@@ -1085,12 +1623,13 @@ function renderDag() {
   if (S.leden.length) $('#pres').innerHTML = S.leden.map(p => `
     <div class="pres" data-id="${esc(p.id)}">
       <input type="checkbox" data-pres id="pr-${esc(p.id)}"${p.aanwezig ? ' checked' : ''}>
-      <label for="pr-${esc(p.id)}">${esc(p.naam)} <span class="tag">${esc(NIV[p.niveau])}</span></label>
+      <label for="pr-${esc(p.id)}">${esc(p.naam)} <span class="tag">${esc(niveauTekst(p))}</span></label>
       <select data-pref aria-label="Voorkeur ${esc(p.naam)}">
         ${opt('', 'Geen voorkeur', p.voorkeur)}
         ${opt('stuur', 'Wil sturen', p.voorkeur)}
+        ${opt('halfstuur', 'Wil half sturen', p.voorkeur)}
+        ${oefenOpties(p)}
         <optgroup label="Type">${types.map(t => opt('t:' + t, t, p.voorkeur)).join('')}</optgroup>
-        <optgroup label="Boot">${S.boten.map(b => opt('b:' + b.id, b.naam, p.voorkeur)).join('')}</optgroup>
       </select>
       <label class="tag" title="Voorkeur is verplicht"><input type="checkbox" data-moet${p.verplicht && p.voorkeur ? ' checked' : ''}${p.voorkeur ? '' : ' disabled'}> moet</label>
     </div>`).join('');
@@ -1125,6 +1664,21 @@ $('#pres').addEventListener('change', e => {
   }
   if (e.target.matches('[data-moet]')) p.verplicht = e.target.checked;
   save(); telling();
+});
+$('#wisVk').onclick = () => {
+  if (!confirm('Alle dagvoorkeuren (en moet) wissen?')) return;
+  S.leden.forEach(p => {
+    p.voorkeur = '';
+    p.verplicht = false;
+    vastKeys.delete(p.id);
+  });
+  save(); renderDag();
+};
+// open keuzelijstje (voorwaarden, graag in, ...) sluiten door ernaast te klikken
+document.addEventListener('click', e => {
+  document.querySelectorAll('details.alleen[open]').forEach(d => {
+    if (!d.contains(e.target)) d.open = false;
+  });
 });
 $('#vandaag').addEventListener('change', e => {
   if (e.target.dataset.vk) {
@@ -1261,13 +1815,36 @@ $('#niemand').onclick = () => { S.leden.forEach(p => p.aanwezig = false); save()
 let vastKeys = new Map(); // persoon-id -> plaats-key of 'kant' (handmatig vastgezet)
 let gekozen = -1;         // aangetikte persoon (tikken in plaats van slepen)
 
+// geluksvogels: bij elke nieuwe indeling worden er een paar geloot
+let gelukIds = new Set();
+// maakt 'graag in' vandaag echt verschil? (het type vaart, en er varen ook andere types)
+function graagVandaag(p) {
+  const types = new Set(S.boten.filter(b => b.vandaag).map(b => b.type));
+  if (S.skiffAan) types.add('skiff');
+  const graag = (p.graagIn || []).filter(t => types.has(t));
+  if ([...types].every(t => graag.includes(t))) return [];
+  return graag;
+}
+function heeftPersVoorkeur(p) {
+  return graagVandaag(p).length > 0;
+}
+function lootGeluksvogels() {
+  const g = Object.assign({}, STANDAARD_GEWICHTEN, S.gewichten || {});
+  const kandidaten = S.leden.filter(p => p.aanwezig && heeftPersVoorkeur(p));
+  // willekeurig schudden en de eerste paar nemen
+  for (let i = kandidaten.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = kandidaten[i];
+    kandidaten[i] = kandidaten[j];
+    kandidaten[j] = tmp;
+  }
+  gelukIds = new Set(kandidaten.slice(0, Math.max(0, g.gelukAantal | 0)).map(p => p.id));
+}
 function invoer() {
   const boats = S.boten.filter(b => b.vandaag);
-  const people = S.leden.filter(p => p.aanwezig);
-  const opts = {
-    maxBeg: S.maxBeg, pairs: S.nietSamen, oefen: S.oefen || '', groepen: S.groepen || [],
-    skiffAan: S.skiffAan, winter2x: S.winter2x, gewichten: {}, begSamen: !!S.begSamen
-  };
+  // kopie van de aanwezigen, met geluksvogel-vlag
+  const people = S.leden.filter(p => p.aanwezig).map(p => Object.assign({}, p, { geluk: gelukIds.has(p.id) }));
+  const opts = { skiffAan: S.skiffAan, dubbelOnerv: !S.winter2x, moeilijk: !!S.moeilijk, gewichten: {} };
   return { boats, people, opts };
 }
 function bouwModel() {
@@ -1303,39 +1880,89 @@ function waar(m, s) {
 }
 
 $('#maak').onclick = () => {
+  lootGeluksvogels();
   const { boats, people, opts } = invoer();
   if (!people.length || !boats.length) {
     $('#uit').innerHTML = '<div class="leeg">Vink minstens één persoon en één boot aan.</div>';
     return;
   }
-  laatste = zoekSlim(boats, people, opts, vastSleutels(people));
-  gekozen = -1;
-  $('#vergelijk').innerHTML = '';
-  renderUit();
-  // op een smal scherm (telefoon) staat de indeling onder de lijst: daarheen scrollen
-  if (window.innerWidth <= 800) {
-    document.querySelector('.bord').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  // laten zien dat het programma bezig is; daarna pas rekenen (anders ziet de browser het niet)
+  const knop = $('#maak');
+  knop.disabled = true;
+  knop.textContent = 'Bezig met indelen…';
+  $('#uit').classList.add('bezig');
+  setTimeout(() => {
+    laatste = zoekSlim(boats, people, opts, vastSleutels(people));
+    gekozen = -1;
+    $('#vergelijk').innerHTML = '';
+    renderUit();
+    knop.disabled = false;
+    knop.textContent = 'Maak indeling';
+    $('#uit').classList.remove('bezig');
+    // op een smal scherm (telefoon) staat de indeling onder de lijst: daarheen scrollen
+    if (window.innerWidth <= 800) {
+      document.querySelector('.bord').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 50);
 };
 
+// geluksvogels: alleen tellen als ze in een boot van hun 'graag in'-type zitten; wie profiteerde mee?
+// geeft een Map persoon-index -> tekst voor de melding
+function gelukGelukt(m, pos) {
+  const uit = new Map();
+  m.people.forEach((p, pi) => {
+    if (!gelukIds.has(p.id)) return;
+    const s = pos[pi];
+    if (s < 0) return;
+    const bi = m.slots[s].b;
+    const b = m.boats[bi];
+    if (!graagVandaag(p).includes(b.type)) return;
+    // meegeprofiteerd: anderen in dezelfde boot die dit type ook graag hebben
+    const mee = [];
+    m.people.forEach((q, qi) => {
+      if (qi === pi || pos[qi] < 0 || m.slots[pos[qi]].b !== bi) return;
+      if (graagVandaag(q).includes(b.type)) mee.push(q.naam);
+    });
+    let tekst = p.naam + ' (graag in ' + b.type + ')';
+    if (mee.length) tekst += ', ook blij: ' + mee.join(', ');
+    uit.set(pi, tekst);
+  });
+  return uit;
+}
+function gelukMelding(gelukt) {
+  if (!gelukt.size) return '';
+  return `<div class="note" style="font-size:14px"><b>★ Geluksvogels:</b> ${[...gelukt.values()].map(esc).join('; ')}.</div>`;
+}
+// boten zijn uitwisselbaar als alles gelijk is (type, materiaal, plaatsen, sturen en voorwaarden)
+function zelfdeBoot(a, b) {
+  const velden = ['type', 'mat', 'plaatsen', 'sturen', 'stuurNodig', 'roeiNodig', 'skiffMin', 'skiffWie', 'maxOnbev', 'diep', 'gat'];
+  return velden.every(v => a[v] === b[v]);
+}
+// naam van een gebruikte boot, met de vrije gelijke boten erachter (bijv. 'Botaurus / Zwaan')
+function bootNaamMetAlternatief(b, bi, bootGebruikt) {
+  if (b.skiff || !bootGebruikt[bi]) return b.naam;
+  const andere = S.boten.filter(x => x.vandaag && x.id !== b.id && zelfdeBoot(x, b));
+  const vrij = andere.filter(x => !bootGebruikt.some((g, i) => g && laatste.m.boats[i].id === x.id));
+  if (!vrij.length) return b.naam;
+  return [b.naam].concat(vrij.map(x => x.naam)).join(' / ');
+}
 function renderUit() {
   const { m, pos } = laatste;
   const occ = new Array(m.slots.length).fill(-1);
   pos.forEach((s, p) => { if (s >= 0) occ[s] = p; });
   const letop = [];
+  const gelukt = gelukGelukt(m, pos);
   // wie stuurt: bij boeg-/voetstuur de eerste die het kan, bij stuurman wie dat als voorkeur heeft
   const stuurTag = {};
   m.boats.forEach((b, bi) => {
     const inBoot = [];
     m.slots.forEach((sl, si) => { if (sl.b === bi && occ[si] >= 0) inBoot.push(occ[si]); });
-    if (b.sturen === 'boeg' || b.sturen === 'voet') {
-      const st = inBoot.find(p => m.kanSturen(p, b));
+    // bij een tweetje met boegstuur weten de roeiers zelf wie de boeg is
+    if ((b.sturen === 'boeg' && b.plaatsen > 2) || b.sturen === 'voet') {
+      // bij een skiffvoorwaarde (bijv. Crex Crex) stuurt de skiffbevoegde vanaf de boeg
+      let st = inBoot.find(p => m.kanSturen(p, b) && m.people[p].skiffNiv >= b.skiffMin);
+      if (st === undefined) st = inBoot.find(p => m.kanSturen(p, b));
       if (st !== undefined) stuurTag[st] = b.sturen === 'boeg' ? 'stuurt vanaf boeg' : 'voetstuur';
-    } else if (b.sturen === 'flex' && inBoot.length) {
-      // voetstuur alleen tonen als niemand graag stuurt en iemand kan voetsturen
-      const wil = inBoot.find(p => m.people[p].voorkeur === 'stuur');
-      const voet = inBoot.find(p => m.kanSturen(p, b));
-      if (wil === undefined && voet !== undefined) stuurTag[voet] = 'voetstuur';
     }
   });
   // vrije wissels: met wie kan de gekozen persoon ruilen zonder dat de score verandert?
@@ -1356,10 +1983,38 @@ function renderUit() {
     const p = m.people[pi];
     const s = pos[pi];
     let rood = false;
-    if (s >= 0 && m.slots[s].r && m.boats[m.slots[s].b].mat !== 'C') {
-      if (p.niveau === 'C' || p.niveau === 'nieuw') {
+    let tag = '';
+    if (s >= 0) {
+      const b = m.boats[m.slots[s].b];
+      if (p.diep && !b.diep) {
         rood = true;
-        letop.push(`${p.naam} (${NIV[p.niveau]}) zit in gladde boot ${m.boats[m.slots[s].b].naam}`);
+        letop.push(`${p.naam} heeft diepe instap nodig, maar zit in ${b.naam}`);
+      }
+      if (b.skiff && p.skiffNiv === 0) {
+        rood = true;
+        tag += ' <span class="tag rood">(geen skiffbevoegdheid)</span>';
+        letop.push(`${p.naam} heeft geen skiffbevoegdheid en moet onder begeleiding het water op`);
+      }
+      // te laag roeiniveau voor deze boot, maar kan sturen: is de stuur
+      const alleenStuur = !b.skiff && b.sturen === 'stuurman' && p.roei < roeiNodig(b) && m.kanSturen(pi, b)
+        && !['o:glad4', 'o:glad2'].includes(p.voorkeur) && !(p.voorkeur || '').startsWith('t:');
+      if (!b.skiff && m.isLerendeStuur(pi, b)) {
+        tag += ' <span class="tag"><b>(stuurt, oefent)</b></span>';
+      } else if (alleenStuur) {
+        tag += ' <span class="tag"><b>(stuurt)</b></span>';
+      } else if (!b.skiff) {
+        // zonder de juiste roeibevoegdheid voor deze boot
+        if (p.roei < roeiNodig(b)) {
+          rood = true;
+          if (p.roei === 0) {
+            tag += ' <span class="tag rood">(geen proef)</span>';
+          } else {
+            tag += ' <span class="tag rood">(oefent glad)</span>';
+            letop.push(`${p.naam} roeit onbevoegd (scullen 1) in ${b.naam}`);
+          }
+        } else if (b.mat === 'glad' && !p.roeiErv) {
+          tag += ' <span class="tag">(onervaren)</span>';
+        }
       }
     }
     let cls = 'chip';
@@ -1367,13 +2022,10 @@ function renderUit() {
     if (rood) cls += ' rood';
     if (pi === gekozen) cls += ' gekozen';
     if (vrij.has(pi)) cls += ' vrij';
-    let tag = '';
-    if (p.niveau === 'beg') tag += ' <span class="tag">(beginner glad)</span>';
-    if (p.niveau === 'nieuw') tag += ' <span class="tag">(geen proef)</span>';
-    if (rood && p.niveau === 'C') tag += ' <span class="tag">(C-roeier)</span>';
+    if (gelukt.has(pi)) tag += ' <span class="tag" title="Geluksvogel: persoonlijke voorkeuren gelukt">★</span>';
     if (stuurTag[pi]) tag += ` <span class="tag"><b>(${stuurTag[pi]})</b></span>`;
     const slotje = vastKeys.has(p.id) ? SLOT : '';
-    return `<span class="${cls}" draggable="true" data-p="${pi}">${esc(p.naam)}${tag}${slotje}</span>`;
+    return `<span class="${cls}" draggable="true" data-p="${pi}">${esc(p.naam)} <small class="bev">${bevoegdTekst(p)}</small>${tag}${slotje}</span>`;
   };
   const plek = si => {
     let inhoud = '<span class="leegplek">leeg</span>';
@@ -1387,11 +2039,14 @@ function renderUit() {
       h += `<div class="note keuzebalk"><b>Wissel ${naam}:</b> klik op de naam waarmee ${naam} moet wisselen. <button id="wisselStop">Annuleer</button></div>`;
     } else {
       const isVast = vastKeys.has(m.people[gekozen].id);
-      h += `<div class="note keuzebalk"><b>${naam}</b> gekozen. <button id="wisselStart">Wissel met…</button> <button id="vastKnop">${isVast ? 'Maak los' : 'Zet vast'}</button> <button id="wisselStop">Annuleer</button></div>`;
+      h += `<div class="note keuzebalk"><b>${naam}</b> gekozen. ${verplaatsMenu(m, pos, gekozen)} <button id="wisselStart">Wissel met…</button> <button id="vastKnop">${isVast ? 'Maak los' : 'Zet vast'}</button> <button id="wisselStop">Annuleer</button></div>`;
     }
   }
+  h += '<!--MELDINGEN-->';
   h += '<div class="boats">';
-  const STUREN = { stuurman: 'stuurman', boeg: 'boegstuur', voet: 'voetstuur', flex: 'voetstuur of stuurman', geen: '' };
+  const STUREN = { stuurman: 'sturen', boeg: 'boegstuur', voet: 'voetstuur', flex: 'voetstuur of sturen', geen: '' };
+  // welke boten zijn gebruikt?
+  const bootGebruikt = m.boats.map((b, bi) => m.slots.some((sl, si) => sl.b === bi && occ[si] >= 0));
   // ingedeelde boten bovenaan, lege boten eronder
   const kaartGebruikt = [];
   const kaartLeeg = [];
@@ -1401,22 +2056,89 @@ function renderUit() {
     const leeg = mijn.every(si => occ[si] < 0);
     const bezet = mijn.filter(si => occ[si] >= 0).map(si => occ[si]);
     const allesVast = bezet.length > 0 && bezet.every(p => vastKeys.has(m.people[p].id));
-    let info = esc(b.type);
-    if (STUREN[b.sturen]) info += ' · ' + STUREN[b.sturen];
+    let info = '';
+    if (STUREN[b.sturen]) {
+      info += STUREN[b.sturen];
+      if (b.stuurNodig > 0) info += ' ' + b.stuurNodig;
+    }
     if (b.gebruik === 'voorkeur') info += ' · voorkeursboot';
-    if (b.id === S.oefen) info += ' · oefenboot';
+    if (b.diep) info += ' · diepe instap';
+    // stuurvakje: expliciet (wil sturen / oefent sturen) of zelf afspreken
+    let stuurregel = '';
+    if (bezet.length && (b.sturen === 'stuurman' || b.sturen === 'flex')) {
+      const voet = bezet.find(p => m.people[p].voetstuur && m.people[p].stuur >= b.stuurNodig);
+      const expliciet = bezet.filter(p => m.people[p].voorkeur === 'stuur' || m.isLerendeStuur(p, b)
+        || (m.people[p].voorkeur === 'halfstuur' && m.kanSturen(p, b)));
+      const half = expliciet.filter(p => m.people[p].voorkeur === 'halfstuur');
+      if (half.length === 2 && expliciet.length === 2) {
+        // twee mensen die allebei half willen sturen: zij wisselen met elkaar
+        stuurregel = 'Stuur: ' + half.map(p => esc(m.people[p].naam)).join(' &amp; ') + ' (beide half)';
+      } else if (expliciet.length) {
+        stuurregel = 'Stuur: ' + expliciet.map(p => {
+          let t = esc(m.people[p].naam);
+          if (m.people[p].voorkeur === 'halfstuur') {
+            const ander = bezet.filter(q => q !== p && m.kanSturen(q, b)).map(q => esc(m.people[q].naam));
+            t += ' (half' + (ander.length ? ', wisselt met ' + ander.join(' of ') : '') + ')';
+          }
+          if (m.isLerendeStuur(p, b)) {
+            const beg = bezet.filter(q => q !== p && m.kanBegeleiden(q, b)).map(q => esc(m.people[q].naam));
+            t += ' (oefent' + (beg.length ? ', begeleiding: ' + beg.join(' of ') : '') + ')';
+          }
+          return t;
+        }).join(', ');
+      } else if (b.sturen === 'flex' && voet !== undefined) {
+        stuurregel = 'Voetstuur: ' + esc(m.people[voet].naam);
+      } else {
+        let kunnen = bezet.filter(p => m.kanSturen(p, b)).map(p => esc(m.people[p].naam));
+        let woord = 'kunnen';
+        // bij moeilijke omstandigheden alleen de ervaren sturen noemen
+        if (S.moeilijk) {
+          const ervaren = bezet.filter(p => m.isErvarenStuur(p, b)).map(p => esc(m.people[p].naam));
+          if (ervaren.length) {
+            kunnen = ervaren;
+            woord = 'ervaren';
+          }
+        }
+        if (b.plaatsen >= 8) {
+          // acht: noem wie kan sturen, en vraag of die dat wil
+          if (kunnen.length) {
+            stuurregel = 'Kan sturen: ' + kunnen.join(', ') + '. Neem even contact op of die persoon dat wil.';
+          } else {
+            stuurregel = 'Niemand kan deze boot sturen.';
+          }
+        } else {
+          stuurregel = 'Stuur: zelf afspreken' + (kunnen.length ? ' (' + woord + ': ' + kunnen.join(', ') + ')' : '');
+        }
+      }
+    }
     let knop = '';
     if (bezet.length) knop = `<button class="bootslot" data-bootvast="${bi}">${allesVast ? 'Maak los' : 'Zet vast'}</button>`;
     const kaart = `<div class="boot${b.mat === 'glad' ? ' glad' : ''}${leeg ? ' ongebruikt' : ''}${allesVast ? ' vastboot' : ''}">
-      <h3>${esc(b.naam)} <span>${info}</span>${knop}</h3>
+      <h3>${esc(bootNaamMetAlternatief(b, bi, bootGebruikt))} (${esc(b.type)}) <span>${info}</span>${knop}</h3>
+      ${stuurregel ? `<div class="stuurregel">${stuurregel}</div>` : ''}
       <ol>${mijn.map(si => `<li>${plek(si)}</li>`).join('')}</ol>
     </div>`;
     if (leeg) {
       kaartLeeg.push(kaart);
     } else {
-      kaartGebruikt.push(kaart);
+      kaartGebruikt.push({ type: b.type, mat: b.mat, kaart: kaart });
     }
   });
+  // gebruikte boten: eerst glad, dan C, dan D; daarbinnen hetzelfde type naast elkaar
+  const gesorteerd = [];
+  ['glad', 'C', 'D'].forEach(mat => {
+    const typeVolgorde = [];
+    kaartGebruikt.forEach(k => {
+      if (k.mat === mat && !typeVolgorde.includes(k.type)) typeVolgorde.push(k.type);
+    });
+    typeVolgorde.forEach(t => {
+      kaartGebruikt.forEach(k => {
+        if (k.mat === mat && k.type === t) gesorteerd.push(k.kaart);
+      });
+    });
+  });
+  kaartGebruikt.length = 0;
+  gesorteerd.forEach(k => kaartGebruikt.push(k));
   // alle skiffs samen: de gebruikte plus één lege plek om naartoe te slepen
   const skiffPlekken = m.slots.map((sl, si) => si).filter(si => m.boats[m.slots[si].b].skiff);
   const gebruikteSkiffs = skiffPlekken.filter(si => occ[si] >= 0);
@@ -1432,30 +2154,135 @@ function renderUit() {
   } else {
     kaartLeeg.push(skiffKaart);
   }
-  h += kaartGebruikt.join('') + kaartLeeg.join('');
+  h += kaartGebruikt.join('');
   h += '</div>';
+  // lege (beschikbare maar niet gebruikte) boten: ingeklapt
+  if (kaartLeeg.length) {
+    h += `<details class="legeBoten"${legeOpen ? ' open' : ''}><summary>Lege boten (${kaartLeeg.length})</summary><div class="boats">${kaartLeeg.join('')}</div></details>`;
+  }
   const kant = m.people.map((p, pi) => pi).filter(pi => pos[pi] < 0);
   let kantTekst = '<span class="mute">niemand</span>';
   if (kant.length) kantTekst = kant.map(chip).join(' ');
   h += `<div class="note plek kant${kant.length ? ' bad' : ''}" data-s="-1"><b>Niet ingedeeld:</b> ${kantTekst}</div>`;
-  // meldingen uit de strafscore
+  // meldingen uit de strafscore: bovenaan zetten
   const log = [];
   m.kosten(pos, m.HARD, log);
   const regels = log.filter(x => x.soort === 'regel').map(x => x.tekst);
-  const gemist = log.filter(x => x.soort === 'voorkeur').map(x => x.tekst);
-  if (regels.length) h += `<div class="note bad"><b>Klopt niet:</b> ${regels.map(esc).join('; ')}.</div>`;
-  if (letop.length) h += `<div class="note bad"><b>Let op:</b> ${letop.map(esc).join('; ')}.</div>`;
-  if (gemist.length) h += `<div class="note"><b>Voorkeur:</b> ${gemist.map(esc).join('; ')}.</div>`;
-  // overige (zachte) strafpunten, zodat je ziet waarom het programma iets koos
-  const overig = log.filter(x => x.pt > 0 && x.soort !== 'regel' && x.soort !== 'voorkeur' && x.soort !== 'kant');
-  if (overig.length) h += `<div class="note" style="font-size:14px"><b>Aandachtspunten:</b> ${overig.map(x => esc(x.tekst)).join('; ')}.</div>`;
-  h += '<p class="mute" style="font-size:13px">Klik op een naam: namen met een groene achtergrond kunnen vrij met die persoon wisselen (de indeling blijft even goed). Klik daarna op een lege plek of op Niet ingedeeld om te verplaatsen; wisselen met een andere naam: slepen, of de knop Wissel met… (handig op de telefoon). Vastzetten of losmaken: klik op de naam en dan op Zet vast / Maak los (of dubbelklik op de naam; Zet vast bij een boot doet de hele ploeg). Verplaatste namen staan ook vast. Maak indeling vult dan alleen de rest aan.</p>';
+  // alleen de grote dingen: moet, oefenen, gat, glad in C/D, veel onervaren in glad, wherry
+  const groot = ['moet', 'oefen', 'gat', 'cboot', 'mix', 'wherry', 'moeilijk', 'oefenMix', 'acht'];
+  // dubbele meldingen (bijv. weinig ervaring) maar één keer
+  const gemist = [];
+  log.filter(x => groot.includes(x.soort)).forEach(x => {
+    if (!gemist.includes(x.tekst)) gemist.push(x.tekst);
+  });
+  tipDubbeltwee(m, pos).forEach(t => gemist.push(t));
+  let meldingen = '';
+  if (S.moeilijk) meldingen += `<div class="note bad">Zet gladde boten zo nodig zelf uit.</div>`;
+  if (regels.length) meldingen += `<div class="note bad"><b>Klopt niet:</b> ${regels.map(esc).join('; ')}.</div>`;
+  if (letop.length) meldingen += `<div class="note bad"><b>Let op:</b> ${letop.map(esc).join('; ')}.</div>`;
+  if (gemist.length) meldingen += `<div class="note"><b>Aandachtspunten:</b> ${gemist.map(esc).join('; ')}.</div>`;
+  h = h.replace('<!--MELDINGEN-->', meldingen);
+
+  h += '<p class="mute" style="font-size:13px">Klik op een naam om te zien met wie deze persoon vrij kan wisselen (groen), iemand te verplaatsen/wisselen, of vast te zetten.</p>';
   $('#uit').innerHTML = h;
   $('#kopie').hidden = false;
   $('#vergBtn').hidden = true;
   $('#los').hidden = vastKeys.size === 0;
 }
 
+// bevoegdheden kort: S = roeien, St = sturen, Sk = skiffen (niets als die er niet is)
+function bevoegdTekst(p) {
+  const delen = [];
+  if (p.roei > 0) delen.push('S' + p.roei);
+  if (p.stuur > 0) delen.push('St' + p.stuur);
+  if (p.skiffNiv > 0) delen.push('Sk' + p.skiffNiv);
+  if (!delen.length) return '';
+  return '(' + delen.join(', ') + ')';
+}
+// tip: veel onervaren in een gladde boot, en een vrije gladde dubbeltwee waar
+// twee ervaren roeiers uit die boot in mogen
+function tipDubbeltwee(m, pos) {
+  const tips = [];
+  const inBoot = bi => m.people.map((p, pi) => pi).filter(pi => pos[pi] >= 0 && m.slots[pos[pi]].b === bi);
+  const vrijeTweetjes = m.boats.map((b, bi) => bi).filter(bi => {
+    const b = m.boats[bi];
+    return !b.skiff && b.mat === 'glad' && b.plaatsen === 2 && inBoot(bi).length === 0;
+  });
+  if (!vrijeTweetjes.length) return tips;
+  m.boats.forEach((b, bi) => {
+    if (b.skiff || b.mat !== 'glad' || b.plaatsen <= 2 || b.plaatsen >= 8) return;
+    const l = inBoot(bi);
+    const ervaren = l.filter(pi => m.people[pi].roei === 2 && m.people[pi].roeiErv);
+    const onervaren = l.length - ervaren.length;
+    if (onervaren < 3 || ervaren.length < 2) return;
+    // een vrije dubbeltwee waar minstens twee van deze ervaren roeiers in mogen
+    for (const ti of vrijeTweetjes) {
+      const plekken = m.slots.map((sl, s) => s).filter(s => m.slots[s].b === ti);
+      const mogen = ervaren.filter(pi => plekken.some(s => m.el[pi][s]));
+      // skiffvoorwaarde voor minstens één roeier (bijv. Crex Crex)
+      const tb = m.boats[ti];
+      let skiffOk = true;
+      if (tb.skiffMin > 0 && tb.skiffWie === 'een') {
+        skiffOk = mogen.some(pi => m.people[pi].skiffNiv >= tb.skiffMin && (tb.sturen !== 'boeg' || m.kanSturen(pi, tb)));
+      }
+      if (mogen.length >= 2 && skiffOk) {
+        const namen = mogen.map(pi => m.people[pi].naam).join(', ');
+        let wie = 'twee ervaren roeiers';
+        if (mogen.length > 2) wie = 'twee van de ervaren roeiers';
+        tips.push(b.naam + ': veel onervaren aan boord. Misschien handig om ' + wie + ' (' + namen + ') naar dubbeltwee ' + tb.naam + ' te verplaatsen?');
+        break;
+      }
+    }
+  });
+  return tips;
+}
+// lege boten open houden na opnieuw tekenen
+let legeOpen = false;
+document.addEventListener('toggle', e => {
+  if (e.target.matches && e.target.matches('details.legeBoten')) legeOpen = e.target.open;
+}, true);
+// keuzelijst 'Verplaats naar…' met de boten waar deze persoon in mag
+function verplaatsMenu(m, pos, pi) {
+  let h = '<select id="verplaats" style="width:auto"><option value="">Verplaats naar…</option>';
+  let skiffKlaar = false;
+  m.boats.forEach((b, bi) => {
+    if (pos[pi] >= 0 && m.slots[pos[pi]].b === bi) return;
+    // plekken in deze boot waar deze persoon mag zitten
+    const plekken = [];
+    m.slots.forEach((sl, s) => {
+      if (sl.b === bi && m.el[pi][s]) plekken.push(s);
+    });
+    if (!plekken.length) return;
+    const vrij = plekken.filter(s => pos.indexOf(s) < 0);
+    if (b.skiff) {
+      // alle skiffs samen als één keuze
+      if (skiffKlaar || !vrij.length) return;
+      skiffKlaar = true;
+      h += `<option value="${vrij[0]}">Skiff</option>`;
+      return;
+    }
+    if (vrij.length) {
+      h += `<option value="${vrij[0]}">${esc(b.naam)}</option>`;
+    } else {
+      h += `<option value="w${bi}">${esc(b.naam)} (vol: wissel)</option>`;
+    }
+  });
+  if (pos[pi] >= 0) h += '<option value="-1">Niet ingedeeld</option>';
+  h += '</select>';
+  return h;
+}
+$('#uit').addEventListener('change', e => {
+  if (e.target.id !== 'verplaats' || !laatste) return;
+  const v = e.target.value;
+  if (v === '') return;
+  if (v.startsWith('w')) {
+    // boot is vol: kies daarna met wie
+    wisselModus = true;
+    renderUit();
+    return;
+  }
+  plaats(gekozen, +v);
+});
 function plaats(p, s) {
   const { m, pos } = laatste;
   const oud = pos[p];
@@ -1472,7 +2299,10 @@ function plaats(p, s) {
       }
     }
     pos[p] = s;
-    vastKeys.set(m.people[p].id, s >= 0 ? m.slots[s].key : 'kant');
+    // alleen wie al vaststond, krijgt de nieuwe plek als vaste plek
+    if (vastKeys.has(m.people[p].id)) {
+      vastKeys.set(m.people[p].id, s >= 0 ? m.slots[s].key : 'kant');
+    }
     $('#vergelijk').innerHTML = '';
   }
   renderUit();
@@ -1503,6 +2333,10 @@ function wisselVast(pi) {
 }
 $('#uit').addEventListener('click', e => {
   if (!laatste) return;
+  // keuzelijst 'Verplaats naar…' zelf openen: niets doen
+  if (e.target.closest('#verplaats')) return;
+  // lege boten open/dicht klikken: niets anders doen
+  if (e.target.closest('details.legeBoten > summary')) return;
   // knop 'Zet vast' / 'Maak los' bij een boot
   const bk = e.target.closest('[data-bootvast]');
   if (bk) {
@@ -1622,10 +2456,10 @@ $('#kopie').onclick = async () => {
 
 // Test: huidige indeling vergelijken met de beste die het programma vindt
 const SOORT = {
-  regel: 'Regels overtreden', kant: 'Niet ingedeeld', groep: 'Groep uit elkaar',
-  voorkeur: 'Voorkeur gemist', tempo: 'Hard en rustig samen', oefen: 'Beginner buiten oefenboot',
-  voorkeursboot: 'Voorkeursboot leeg', skiff: 'Skiff zonder voorkeur',
-  cboot: 'Glad in C-boot', nietin: 'Liever niet in dit type', flex: 'Flexboot met stuurman', gat: 'Boot met gat'
+  regel: 'Veiligheid / regels', kant: 'Niet ingedeeld', dag: 'Dagvoorkeur gemist', oefen: 'Oefenen lukt niet',
+  cboot: 'Glad in C-boot', cbootOk: 'Glad (C-boot ok) in C-boot', mix: 'Veel onervaren in glad', mixKlein: 'Onervaren in glad (2+ ervaren erbij)',
+  moet: 'Moet niet gehaald', wherry: 'Wherry gebruikt', moeilijk: 'Moeilijke omstandigheden', oefenMix: 'Glad oefenen met onervaren', acht: 'Acht niet gebruikt', pers: 'Persoonlijke voorkeuren',
+  voorkeursboot: 'Voorkeursboot leeg', flex: 'Flexboot met stuurman', skiff: 'Skiff zonder voorkeur', gat: 'Boot met gat'
 };
 let optimaal = null;
 $('#vergBtn').onclick = () => {
@@ -1683,7 +2517,7 @@ $('#vergelijk').addEventListener('click', e => {
 
 // ---------- Tab: Leden ----------
 // ---------- Volgorde van leden en boten ----------
-const GREEP = `<td class="greep"><span class="hand" draggable="true" title="Sleep om te verplaatsen">⠿</span><button class="pijl" data-schuif="op" aria-label="Omhoog">↑</button><button class="pijl" data-schuif="neer" aria-label="Omlaag">↓</button></td>`;
+const GREEP = `<td class="greep"><span class="hand" draggable="true" title="Sleep om te verplaatsen">⠿</span></td>`;
 function verplaats(lijst, van, naar) {
   const [x] = lijst.splice(van, 1);
   lijst.splice(naar, 0, x);
@@ -1741,15 +2575,22 @@ function renderLeden() {
     <tr data-id="${esc(p.id)}">
       ${GREEP}
       <td><input type="text" data-f="naam" value="${esc(p.naam)}" aria-label="Naam"></td>
-      <td><select data-f="niveau">${Object.keys(NIV).map(k => opt(k, NIV[k], p.niveau)).join('')}</select></td>
-      <td><select data-f="tempo">${opt('', 'Maakt niet uit', p.tempo || '')}${opt('rustig', 'Rustig', p.tempo || '')}${opt('hard', 'Hard', p.tempo || '')}</select></td>
+      <td class="nw"><select data-f="roei" data-num style="width:auto">${[0, 1, 2].map(n => opt(String(n), String(n), String(p.roei))).join('')}</select>
+        <label class="mini"><input type="checkbox" data-f="roeiErv"${p.roeiErv ? ' checked' : ''}> ervaren</label></td>
+      <td class="nw"><select data-f="stuur" data-num style="width:auto">${[0, 1, 2, 3].map(n => opt(String(n), String(n), String(p.stuur))).join('')}</select>
+        <label class="mini"><input type="checkbox" data-f="stuurErv"${p.stuurErv ? ' checked' : ''}> ervaren</label></td>
+      <td><select data-f="skiffNiv" data-num style="width:auto">${[0, 1, 2].map(n => opt(String(n), String(n), String(p.skiffNiv))).join('')}</select></td>
       <td class="c"><input type="checkbox" data-f="boegstuur"${p.boegstuur ? ' checked' : ''}></td>
       <td class="c"><input type="checkbox" data-f="voetstuur"${p.voetstuur ? ' checked' : ''}></td>
-      <td class="c"><input type="checkbox" data-f="skiff"${p.skiff ? ' checked' : ''}></td>
+      <td class="c"><input type="checkbox" data-f="diep"${p.diep ? ' checked' : ''}></td>
       <td class="c"><input type="checkbox" data-f="cOk"${p.cOk ? ' checked' : ''}></td>
+      <td><details class="alleen"><summary>${lijstTekst(p.graagIn)}</summary><div>
+        ${alleTypes().map(t => `<label><input type="checkbox" data-graagin="${esc(t)}"${(p.graagIn || []).includes(t) ? ' checked' : ''}> ${esc(t)}</label>`).join('')}
+      </div></details></td>
       <td><details class="alleen"><summary>${nietInTekst(p)}</summary><div>
         ${alleTypes().map(t => `<label><input type="checkbox" data-nietin="${esc(t)}"${(p.nietIn || []).includes(t) ? ' checked' : ''}> ${esc(t)}</label>`).join('')}
       </div></details></td>
+      <td><select data-f="tempo" style="width:auto">${opt('', '–', p.tempo || '')}${opt('rustig', 'Rustig', p.tempo || '')}${opt('hard', 'Hard', p.tempo || '')}</select></td>
       <td><button class="x" data-del aria-label="Verwijder ${esc(p.naam)}">×</button></td>
     </tr>`).join('');
   const opts = opt('', 'Kies…', '') + S.leden.map(p => opt(p.id, p.naam, '')).join('');
@@ -1788,6 +2629,10 @@ function veld(lijst, e) {
 function alleTypes() {
   return [...new Set(S.boten.map(b => b.type).filter(Boolean).concat(['skiff']))];
 }
+function lijstTekst(lijst) {
+  if (!lijst || !lijst.length) return '–';
+  return lijst.join(', ');
+}
 function nietInTekst(p) {
   if (!p.nietIn || !p.nietIn.length) return '–';
   return p.nietIn.join(', ');
@@ -1795,7 +2640,17 @@ function nietInTekst(p) {
 $('#ledenBody').addEventListener('change', e => {
   const [p, tr] = veld(S.leden, e);
   const t = e.target;
-  if (t.dataset.nietin !== undefined) {
+  if (t.dataset.graagin !== undefined) {
+    if (!p.graagIn) p.graagIn = [];
+    if (t.checked) {
+      p.graagIn.push(t.dataset.graagin);
+    } else {
+      p.graagIn = p.graagIn.filter(x => x !== t.dataset.graagin);
+    }
+    // het oude skiff-vinkje volgt 'graag in'
+    p.skiff = p.graagIn.includes('skiff');
+    t.closest('td').querySelector('summary').textContent = lijstTekst(p.graagIn);
+  } else if (t.dataset.nietin !== undefined) {
     if (!p.nietIn) p.nietIn = [];
     if (t.checked) {
       p.nietIn.push(t.dataset.nietin);
@@ -1812,6 +2667,8 @@ $('#ledenBody').addEventListener('change', e => {
     tr.querySelector('summary').textContent = alleenTekst(p);
   } else if (t.type === 'checkbox') {
     p[t.dataset.f] = t.checked;
+  } else if (t.dataset.num !== undefined) {
+    p[t.dataset.f] = parseInt(t.value) || 0;
   } else {
     p[t.dataset.f] = t.value;
   }
@@ -1827,7 +2684,11 @@ $('#ledenBody').addEventListener('click', e => {
   save(); renderLeden();
 });
 $('#nieuwLid').onclick = () => {
-  S.leden.push({ id: uid(), naam: '', niveau: 'erv', boegstuur: false, voetstuur: false, skiff: false, aanwezig: true, voorkeur: '' });
+  S.leden.push({
+    id: uid(), naam: '', roei: 1, roeiErv: false, stuur: 1, stuurErv: false, skiffNiv: 0, diep: false,
+    boegstuur: false, voetstuur: false, cOk: false, graagIn: [], nietIn: [], tempo: '',
+    aanwezig: true, voorkeur: '', verplicht: false
+  });
   save(); renderLeden();
   const inputs = document.querySelectorAll('#ledenBody input[data-f=naam]');
   inputs[inputs.length - 1].focus();
@@ -1960,18 +2821,40 @@ $('#leeg').onclick = () => {
 };
 
 // ---------- Tab: Boten ----------
+// tweetje zonder stuur (bijv. 2x met boegstuur): geen stuurbevoegdheid nodig
+// gladde tweetje zonder stuur (bijv. 2x met boegstuur): skiffbevoegdheid in plaats van stuurbevoegdheid
+function ongestuurdTweetje(b) {
+  return b.mat === 'glad' && b.plaatsen === 2 && b.sturen !== 'stuurman' && b.sturen !== 'flex';
+}
+// korte tekst: S = roeibevoegdheid, St = stuurbevoegdheid, Sk = skiffbevoegdheid
+// (de rest zie je als je erop klikt)
+function voorwaardenTekst(b) {
+  const delen = ['S' + b.roeiNodig];
+  if (!ongestuurdTweetje(b)) delen.push('St' + b.stuurNodig);
+  if (b.skiffMin > 0 && ongestuurdTweetje(b)) delen.push('Sk' + b.skiffMin);
+  return delen.join(', ');
+}
 function renderBoten() {
   $('#skiffAan').checked = !!S.skiffAan;
   $('#dubbelBeg').checked = !S.winter2x;
+  $('#moeilijk').checked = !!S.moeilijk;
   $('#botenBody').innerHTML = S.boten.map(b => `
     <tr data-id="${esc(b.id)}">
       ${GREEP}
       <td><input type="text" data-f="naam" value="${esc(b.naam)}" aria-label="Naam"></td>
       <td><input type="text" data-f="type" value="${esc(b.type)}" placeholder="bijv. C4+"></td>
-      <td><select data-f="mat">${opt('C', 'C-materiaal', b.mat)}${opt('glad', 'Glad', b.mat)}</select></td>
+      <td><select data-f="mat">${opt('glad', 'glad', b.mat)}${opt('C', 'C', b.mat)}${opt('D', 'D', b.mat)}</select></td>
       <td><input type="number" min="1" max="8" data-f="plaatsen" value="${b.plaatsen}"></td>
-      <td><select data-f="sturen">${opt('stuurman', 'Stuurman', b.sturen)}${opt('boeg', 'Boegstuur', b.sturen)}${opt('voet', 'Voetstuur', b.sturen)}${opt('flex', 'Voetstuur of stuurman', b.sturen)}${opt('geen', 'Geen', b.sturen)}</select></td>
-      <td class="c"><input type="checkbox" data-f="gat"${b.gat ? ' checked' : ''}></td>
+      <td><select data-f="sturen">${opt('stuurman', 'Sturen', b.sturen)}${opt('boeg', 'Boegstuur', b.sturen)}${opt('voet', 'Voetstuur', b.sturen)}${opt('flex', 'Voetstuur of sturen', b.sturen)}${opt('geen', 'Geen', b.sturen)}</select></td>
+      <td><details class="alleen"><summary>${voorwaardenTekst(b)}</summary><div class="voorw">
+${!ongestuurdTweetje(b) ? `<label>Stuurbevoegdheid <select data-f="stuurNodig" data-num style="width:auto">${[1, 2, 3].map(n => opt(String(n), String(n), String(b.stuurNodig))).join('')}</select></label>` : ''}
+        <label>Roeibevoegdheid <select data-f="roeiNodig" data-num style="width:auto">${[0, 1, 2].map(n => opt(String(n), String(n), String(b.roeiNodig))).join('')}</select></label>
+${ongestuurdTweetje(b) ? `<label>Skiffbevoegdheid <select data-f="skiffMin" data-num style="width:auto">${opt('0', 'geen', String(b.skiffMin))}${opt('1', '1', String(b.skiffMin))}${opt('2', '2', String(b.skiffMin))}</select>
+          voor <select data-f="skiffWie" style="width:auto">${opt('een', 'minstens één roeier', b.skiffWie)}${opt('alle', 'iedereen', b.skiffWie)}</select></label>` : ''}
+        <label>Max. zonder goede roeibevoegdheid <input type="number" min="0" max="8" data-f="maxOnbev" data-num value="${b.maxOnbev}" style="width:70px"></label>
+${b.mat !== 'glad' ? `<label><input type="checkbox" data-f="diep"${b.diep ? ' checked' : ''}> Diepe instap</label>
+        <label><input type="checkbox" data-f="gat"${b.gat ? ' checked' : ''}> Gat mag</label>` : ''}
+      </div></details></td>
       <td><button class="x" data-del aria-label="Verwijder ${esc(b.naam)}">×</button></td>
     </tr>`).join('');
 }
@@ -1980,13 +2863,29 @@ $('#botenBody').addEventListener('change', e => {
   const t = e.target;
   if (t.type === 'checkbox') {
     b[t.dataset.f] = t.checked;
-  } else if (t.type === 'number') {
-    b[t.dataset.f] = Math.max(1, parseInt(t.value) || 1);
+  } else if (t.dataset.f === 'plaatsen') {
+    b.plaatsen = Math.min(8, Math.max(1, parseInt(t.value) || 1));
+    // andere voorwaarden bij een tweetje: rij opnieuw tekenen
+    S.voorbeeld = false;
+    save(); renderBoten();
+    return;
+  } else if (t.dataset.num !== undefined) {
+    b[t.dataset.f] = Math.max(0, parseInt(t.value) || 0);
   } else {
     b[t.dataset.f] = t.value;
   }
+  // samenvatting van de voorwaarden bijwerken
+  const sm = e.target.closest('tr').querySelector('details summary');
+  if (sm) sm.textContent = voorwaardenTekst(b);
   S.voorbeeld = false;
   save();
+  // sturen en materiaal bepalen welke voorwaarden er zijn: rij opnieuw tekenen
+  if (t.dataset.f === 'mat' && b.mat === 'glad') {
+    b.diep = false;
+    b.gat = false;
+    save();
+  }
+  if (t.dataset.f === 'sturen' || t.dataset.f === 'mat') renderBoten();
 });
 $('#botenBody').addEventListener('click', e => {
   if (!e.target.matches('[data-del]')) return;
@@ -1999,8 +2898,12 @@ $('#botenBody').addEventListener('click', e => {
 });
 $('#skiffAan').onchange = e => { S.skiffAan = e.target.checked; save(); };
 $('#dubbelBeg').onchange = e => { S.winter2x = !e.target.checked; save(); };
+$('#moeilijk').onchange = e => { S.moeilijk = e.target.checked; save(); };
 $('#nieuweBoot').onclick = () => {
-  S.boten.push({ id: uid(), naam: '', type: '', mat: 'C', plaatsen: 4, sturen: 'stuurman', gebruik: 'normaal', vandaag: true });
+  S.boten.push({
+    id: uid(), naam: '', type: '', mat: 'C', plaatsen: 4, sturen: 'stuurman', gebruik: 'normaal', vandaag: true,
+    stuurNodig: 1, roeiNodig: 1, skiffMin: 0, skiffWie: 'een', maxOnbev: 2, diep: false, gat: false
+  });
   save(); renderBoten();
   const inputs = document.querySelectorAll('#botenBody input[data-f=naam]');
   inputs[inputs.length - 1].focus();
