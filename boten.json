@@ -15,7 +15,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 2,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "6jyr924",
@@ -32,7 +33,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 2,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "1uji5ez",
@@ -49,7 +51,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 2,
-   "diep": true
+   "diep": true,
+   "reserve": false
   },
   {
    "id": "v99pmum",
@@ -66,7 +69,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 2,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "y534zot",
@@ -83,7 +87,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 2,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "th2esxk",
@@ -100,7 +105,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 2,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "8k2ab4s",
@@ -111,13 +117,14 @@
    "sturen": "stuurman",
    "gebruik": "normaal",
    "gat": false,
-   "vandaag": false,
+   "vandaag": true,
    "stuurNodig": 1,
    "roeiNodig": 1,
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 1,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "0ppfxmu",
@@ -128,13 +135,14 @@
    "sturen": "flex",
    "gebruik": "normaal",
    "gat": false,
-   "vandaag": false,
+   "vandaag": true,
    "stuurNodig": 1,
    "roeiNodig": 1,
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 1,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "cao8x0e",
@@ -151,7 +159,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 1,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "l1yfku9",
@@ -168,7 +177,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 1,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "krnicp4",
@@ -185,7 +195,8 @@
    "skiffMin": 1,
    "skiffWie": "een",
    "maxOnbev": 1,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "4dhy0bf",
@@ -196,13 +207,14 @@
    "sturen": "boeg",
    "gebruik": "normaal",
    "gat": false,
-   "vandaag": false,
+   "vandaag": true,
    "stuurNodig": 2,
    "roeiNodig": 2,
    "skiffMin": 2,
    "skiffWie": "alle",
    "maxOnbev": 0,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "rs303wv",
@@ -213,13 +225,14 @@
    "sturen": "stuurman",
    "gebruik": "normaal",
    "gat": false,
-   "vandaag": false,
+   "vandaag": true,
    "stuurNodig": 1,
    "roeiNodig": 1,
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 1,
-   "diep": false
+   "diep": false,
+   "reserve": true
   },
   {
    "id": "n1oex5e",
@@ -236,24 +249,8 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 1,
-   "diep": false
-  },
-  {
-   "id": "ck4n5b6",
-   "naam": "Zilverreiger",
-   "type": "8x+",
-   "mat": "glad",
-   "plaatsen": 8,
-   "sturen": "stuurman",
-   "gebruik": "normaal",
-   "gat": false,
-   "vandaag": false,
-   "stuurNodig": 3,
-   "roeiNodig": 2,
-   "skiffMin": 0,
-   "skiffWie": "een",
-   "maxOnbev": 2,
-   "diep": false
+   "diep": false,
+   "reserve": false
   },
   {
    "id": "m3dm8gj",
@@ -270,9 +267,28 @@
    "skiffMin": 0,
    "skiffWie": "een",
    "maxOnbev": 2,
-   "diep": false
+   "diep": true,
+   "reserve": true
+  },
+  {
+   "id": "ck4n5b6",
+   "naam": "Zilverreiger",
+   "type": "8x+",
+   "mat": "glad",
+   "plaatsen": 8,
+   "sturen": "stuurman",
+   "gebruik": "normaal",
+   "gat": false,
+   "vandaag": false,
+   "stuurNodig": 3,
+   "roeiNodig": 2,
+   "skiffMin": 0,
+   "skiffWie": "een",
+   "maxOnbev": 2,
+   "diep": false,
+   "reserve": false
   }
  ],
  "skiffAan": false,
- "winter2x": false
+ "winter2x": true
 }
