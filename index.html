@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Boten indeling">
 <meta name="theme-color" content="#c8102e">
-<meta name="description" content="Boten indeling: een hulpmiddel voor een roeivereniging om per dag een bootindeling te maken. Je voert boten en leden in met hun niveau, boeg- en voetstuur, skiffen en wie niet samen mag, vinkt aan wie er is en laat de indeling automatisch maken. Het lijkt op een afschrijfbord of ploegenindeling in een botenhuis.">
+<meta name="description" content="Boten indeling: een hulpmiddel voor een roeivereniging om per dag een bootindeling te maken. Je voert boten en leden in met hun niveau, boeg- en voetstuur, skiffen, vinkt aan wie er is en laat de indeling automatisch maken. Het lijkt op een afschrijfbord of ploegenindeling in een botenhuis.">
 <style>
 /* VOICE: helder clubhulpmiddel, rustig en praktisch
    IDEA: het indelingsbord in het botenhuis
@@ -116,7 +116,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <p class="mute" style="font-size:13px;margin:0">Voorkeur: deze boot wordt eerder gevuld dan andere boten van hetzelfde materiaal.</p>
       <div class="chips" id="vandaag"></div>
   <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="skiffAan"> Skiffs gebruiken bij indelen</label><small class="mute" style="font-size:12px">(uit: alleen wie skiff als dagvoorkeur heeft; aan: ook wie skiff als lichte voorkeur heeft. Bij moeilijke omstandigheden alleen Sk2, en liever niet)</small></div>
-  <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="dubbelBeg"> Dubbeltwee met 1 onervaren scullen 2 toegestaan</label><small class="mute" style="font-size:12px">(voorjaar/zomer)</small></div>
+  <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="dubbelBeg"> Onervaren sculler 2 mag in dubbeltwee</label><small class="mute" style="font-size:12px">(voorjaar/zomer)</small></div>
   <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="moeilijk"> Moeilijke omstandigheden (wind/stroming)</label><small class="mute" style="font-size:12px">(gladde boten zoveel mogelijk ervaren, geen glad oefenen, dubbeltwee alleen ervaren; daarna elke gestuurde boot een ervaren stuur en zo min mogelijk roeiers zonder de juiste roeibevoegdheid)</small></div>
       <div hidden>
       <label for="oefen">Oefenboot voor beginners <small>(geen maximum; alleen bij minstens 4 beginners glad)</small></label>
@@ -394,8 +394,11 @@ function maakModel(echteBoten, mensen, opts) {
     // als lerende stuur (stuurman) roeit iemand niet mee: roeibevoegdheid doet er dan niet toe
     if (isLerendeStuur(pi, b)) return true;
     if (b.mat === 'glad') {
-      // wie niet glad mag roeien, mag wel de stuur zijn in een gladde boot met stuurman
-      if (p.roei < 2 && b.sturen === 'stuurman' && kanSturen(pi, b) && !wilRoeienHier(pi, si)) return true;
+      // wie niet glad mag roeien, mag wel de stuur zijn in een gladde boot met stuurman:
+      // zelf (handmatig) altijd; het programma doet dit alleen bij boten die sturen 3 vragen (bijv. een acht)
+      if (p.roei < 2 && b.sturen === 'stuurman' && kanSturen(pi, b) && !wilRoeienHier(pi, si)) {
+        if (handmatig || b.stuurNodig >= 3) return true;
+      }
       if (p.roei === 0) return false;
       // scullen 1 in een gladde boot: alleen als dat de dagvoorkeur is (oefenen of type),
       // en nooit bij moeilijke omstandigheden
@@ -451,8 +454,9 @@ function maakModel(echteBoten, mensen, opts) {
   const persGewicht = people.map(p => (p.geluk ? g.pers * g.gelukFactor : g.pers));
 
   // dubbeltwee: hoeveel roeiers mogen er onervaren zijn?
+  // vinkje aan: ook twee onervaren (of iemand die glad oefent met een onervaren) samen
   let dubbelMax = 0;
-  if (opts.dubbelOnerv && !opts.moeilijk) dubbelMax = 1;
+  if (opts.dubbelOnerv && !opts.moeilijk) dubbelMax = 2;
   // tekst bij een gemiste dagvoorkeur
   function dagTekst(p) {
     const v = people[p].voorkeur;
@@ -664,7 +668,7 @@ function maakModel(echteBoten, mensen, opts) {
       if (onbev[b] > bt.maxOnbev) {
         add(w * (onbev[b] - bt.maxOnbev), 'regel', () => 'Te veel onbevoegden in ' + bt.naam);
       }
-      // dubbeltwee: alleen ervaren scullen 2, of (met vinkje) hooguit 1 onervaren
+      // dubbeltwee: alleen ervaren scullen 2, of (met vinkje) ook onervaren
       if (bt.mat === 'glad' && bt.plaatsen === 2 && onerv[b] > dubbelMax) {
         add(w * (onerv[b] - dubbelMax), 'regel', () => 'Te veel onervaren roeiers in dubbeltwee ' + bt.naam);
       }
@@ -1051,8 +1055,13 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
   }
   const nSkiff = m.people.filter(p => m.opties[p.idx].some(s => m.boats[m.slots[s].b].skiff)).length;
   const nGladKan = people.filter(p => p.roei === 2 || (p.roei === 1 && isGladDag(p))).length;
+  // skiffbevoegden (minstens 1; de strengste eis van vandaag ligt meestal op 2) en wie daarvan boegstuur kan
+  const skiffEis = Math.max(1, ...boats.filter(b => (b.skiffMin | 0) > 0).map(b => b.skiffMin | 0));
+  const nSkiffBev = people.filter(p => (p.skiffNiv | 0) >= skiffEis).length;
+  const nSkiffBoeg = people.filter(p => (p.skiffNiv | 0) >= skiffEis && p.boegstuur).length;
   const nAlleenC = people.filter(p => p.roei === 0 || (p.roei === 1 && !isGladDag(p))).length;
-  const nAlleenCStuur = people.filter(p => (p.roei === 0 || (p.roei === 1 && !isGladDag(p))) && (p.stuur | 0) >= 1).length;
+  // C-roeiers met sturen 3 kunnen de stuur zijn van een gladde boot die sturen 3 vraagt
+  const nAlleenCStuur = people.filter(p => (p.roei === 0 || (p.roei === 1 && !isGladDag(p))) && (p.stuur | 0) >= 3).length;
   const nGladOk = people.filter(p => p.roei === 2 && p.cOk).length;
   const nGlad = people.filter(p => p.roei === 2).length;
   const nDiep = people.filter(p => p.diep).length;
@@ -1079,6 +1088,8 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
     let gladPlek = 0;
     let diepPlek = 0;
     let boegBoten = 0;
+    let skiffNodig = 0;
+    let skiffBoegNodig = 0;
     let voetBoten = 0;
     const stuurBoten = [0, 0, 0, 0];
     let schatting = 0;
@@ -1098,11 +1109,18 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
       if (bt.sturen === 'boeg') boegBoten++;
       if (bt.sturen === 'voet') voetBoten++;
       for (let L = 1; L <= stuurNodig(bt); L++) stuurBoten[L]++;
-      // Pica Pica e.d.: iedereen skiffbevoegd
-      if (bt.skiffWie === 'alle' && (bt.skiffMin | 0) > 0 && stuurNodigVan(bt) === 0) {
-        if (people.filter(p => (p.skiffNiv | 0) >= bt.skiffMin).length < c) ok = false;
+      // skiffvoorwaarde (Pica Pica: iedereen, Crex Crex: minstens één die ook vanaf de boeg stuurt)
+      if ((bt.skiffMin | 0) > 0 && stuurNodigVan(bt) === 0) {
+        if (bt.skiffWie === 'alle') {
+          skiffNodig += c;
+        } else {
+          skiffNodig += 1;
+          skiffBoegNodig += 1;
+        }
       }
     }
+    // zijn er samen genoeg skiffbevoegden? (en genoeg die ook boegstuur kunnen)
+    if (skiffNodig > nSkiffBev || skiffBoegNodig > nSkiffBoeg) ok = false;
     if (!ok) continue;
     // past het? (gaten mogen leeg blijven, overige mensen kunnen eventueel skiffen)
     if (plaatsen - gaten > n) continue;
@@ -1110,7 +1128,7 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
     // in gladde boten met stuurman kan de stuur ook iemand zonder gladbevoegdheid zijn
     let gladStuurPlek = 0;
     for (let b = 0; b < boats.length; b++) {
-      if ((mask >> b & 1) && boats[b].mat === 'glad' && boats[b].sturen === 'stuurman') gladStuurPlek++;
+      if ((mask >> b & 1) && boats[b].mat === 'glad' && boats[b].sturen === 'stuurman' && stuurNodig(boats[b]) >= 3) gladStuurPlek++;
     }
     const gladStuurDoorC = Math.min(gladStuurPlek, nAlleenCStuur);
     if (gladPlek - gladStuurDoorC > nGladKan + nSkiff) continue;
@@ -1159,20 +1177,41 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
     // gladde roeiers die niet in gladde boten passen, komen in een C-boot (eerst wie 'C-boot ok' heeft)
     const teveel = Math.max(0, nGlad - gladPlek);
     schatting += Math.min(teveel, nGladOk) * g.cbootOk + Math.max(0, teveel - nGladOk) * g.cbootOnerv;
-    // persoonlijke 'graag in': types die in deze combinatie helemaal niet voorkomen
-    const typesHier = new Set();
+    // plaatsen per type in deze combinatie (voor dagvoorkeuren en 'graag in')
+    const plekType = {};
     for (let b = 0; b < boats.length; b++) {
-      if (mask >> b & 1) typesHier.add(boats[b].type);
+      if (!(mask >> b & 1)) continue;
+      const t = boats[b].type;
+      if (plekType[t] === undefined) plekType[t] = 0;
+      plekType[t] += cap(boats[b]);
     }
-    if (opts.skiffAan) typesHier.add('skiff');
+    if (opts.skiffAan) plekType['skiff'] = 99;
+    // eerst de dagvoorkeuren voor een type: zijn er genoeg plaatsen van dat type?
     for (const p of people) {
-      const lijst = (p.graagIn || []).filter(t => t !== 'skiff' || opts.skiffAan);
-      if (lijst.length && !lijst.some(t => typesHier.has(t))) {
-        if (p.geluk) {
-          schatting += g.pers * g.gelukFactor;
-        } else {
-          schatting += g.pers;
-        }
+      const v = p.voorkeur || '';
+      if (!v.startsWith('t:') || v === 't:skiff') continue;
+      const t = v.slice(2);
+      if (plekType[t] > 0) {
+        plekType[t]--;
+      } else if (p.verplicht) {
+        schatting += g.moet;
+      } else {
+        schatting += g.dag;
+      }
+    }
+    // dan 'graag in': wie de minste keus heeft eerst een plek geven
+    const graagLijst = people.map(p => (p.graagIn || []).filter(t => t !== 'skiff' || opts.skiffAan))
+      .map((lijst, i) => ({ lijst: lijst, p: people[i] }))
+      .filter(x => x.lijst.length > 0);
+    graagLijst.sort((a, b) => a.lijst.length - b.lijst.length);
+    for (const x of graagLijst) {
+      const t = x.lijst.find(tt => plekType[tt] > 0);
+      if (t !== undefined) {
+        plekType[t]--;
+      } else if (x.p.geluk) {
+        schatting += g.pers * g.gelukFactor;
+      } else {
+        schatting += g.pers;
       }
     }
     // dagvoorkeuren (type, oefenen, sturen) die in deze combinatie niet kunnen
@@ -1183,7 +1222,7 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
       for (let b = 0; b < boats.length; b++) {
         if (!(mask >> b & 1)) continue;
         const bt = boats[b];
-        if (v.startsWith('t:') && bt.type === v.slice(2)) kan = true;
+        if (v.startsWith('t:')) kan = true; // type: hierboven al geteld
         if (v.startsWith('b:') && bt.id === v.slice(2)) kan = true;
         if (v === 'o:glad4' && bt.mat === 'glad' && bt.plaatsen >= 3) kan = true;
         if (v === 'o:glad2' && bt.mat === 'glad' && bt.plaatsen === 2) kan = true;
@@ -2697,6 +2736,7 @@ $('#ledenBody').addEventListener('change', e => {
 $('#ledenBody').addEventListener('click', e => {
   if (!e.target.matches('[data-del]')) return;
   const [p] = veld(S.leden, e);
+  if (!confirm(p.naam + ' verwijderen?')) return;
   S.leden = S.leden.filter(x => x !== p);
   S.nietSamen = S.nietSamen.filter(pr => !pr.includes(p.id));
   S.groepen = (S.groepen || []).map(g => g.filter(id => id !== p.id)).filter(g => g.length >= 2);
@@ -2769,7 +2809,7 @@ async function download(naam, tekst, melding) {
 const vandaagTekst = () => new Date().toLocaleDateString('nl-NL').replace(/\//g, '-');
 $('#dl').onclick = () => {
   // alleen de leden en wat bij de leden hoort
-  const d = { leden: S.leden, nietSamen: S.nietSamen, groepen: S.groepen, maxBeg: S.maxBeg };
+  const d = { leden: S.leden };
   download('roei-indeling_leden_' + vandaagTekst() + '.txt', JSON.stringify(d, null, 1), $('#msg'));
 };
 // ---------- Leden versleuteld delen (leden.enc) ----------
@@ -2831,7 +2871,7 @@ $('#maakEnc').onclick = async () => {
     return;
   }
   $('#msgEnc').textContent = 'Bezig met versleutelen…';
-  const d = { leden: S.leden, nietSamen: S.nietSamen, groepen: S.groepen, maxBeg: S.maxBeg };
+  const d = { leden: S.leden };
   const enc = await versleutel(JSON.stringify(d), w1);
   $('#ww1').value = '';
   $('#ww2').value = '';
