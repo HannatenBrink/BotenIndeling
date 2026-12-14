@@ -14,7 +14,10 @@ Open de pagina via GitHub Pages: https://hannatenbrink.github.io/BotenIndeling/
 
 Alle gegevens (leden, voorkeuren) blijven in de browser van je eigen toestel.
 Er wordt niets naar GitHub of een andere server gestuurd.
-Zet ledenbestanden dus **niet** in deze repository; deel ze alleen privé met mede-organisatoren.
+Zet ledenbestanden dus **niet** onversleuteld in deze repository.
+Wel mag `leden.enc`: dat is het ledenbestand versleuteld met een wachtwoord
+(maak het in de pagina bij Leden → *Ledenbestand met wachtwoord maken*).
+Indelers laden het met *Laad leden van de wouw* en het wachtwoord. Kies een lange zin van 4 à 5 woorden en geef die persoonlijk door.
 Maak af en toe een back-up met *Download leden als .txt*.
 
 ## Standaard boten aanpassen

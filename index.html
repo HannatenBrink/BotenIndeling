@@ -43,7 +43,7 @@ nav button{background:transparent;border:0;border-radius:8px 8px 0 0;color:#fff;
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="band">
-  <h1>Boten indeling <small style="font-size:14px;font-weight:400;color:#fff;opacity:.85">(laatste update 13-12-2026)</small></h1>
+  <h1>Boten indeling <small style="font-size:14px;font-weight:400;color:#fff;opacity:.85">(laatste update 14-12-2026)</small></h1>
   <nav role="tablist">
     <button role="tab" data-tab="dag" aria-selected="true">Indeling</button>
     <button role="tab" data-tab="leden" aria-selected="false">Leden</button>
@@ -208,11 +208,20 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   <textarea id="impTxt" placeholder="Plak hier gekopieerde gegevens" style="margin-top:10px"></textarea>
   <button id="imp" style="margin-top:8px">Laad gegevens</button>
   <p id="msg" class="mute"></p>
+  <h2>Leden van de wouw (met wachtwoord)</h2>
+  <p class="mute">Het ledenbestand staat versleuteld naast deze pagina (leden.enc). Alleen met het wachtwoord kun je het laden; het ontsleutelen gebeurt in je eigen browser.</p>
+  <div class="row"><input type="password" id="wwLaad" placeholder="Wachtwoord" autocomplete="current-password" style="max-width:260px"><button id="laadWouw">Laad leden van de wouw</button></div>
+  <details style="margin-top:10px"><summary>Ledenbestand met wachtwoord maken (voor de beheerder)</summary>
+    <p class="mute" style="font-size:13px">Kies een lange zin van 4 à 5 willekeurige woorden als wachtwoord en geef die persoonlijk door. Zet het bestand leden.enc daarna naast index.html op GitHub.</p>
+    <div class="row"><input type="password" id="ww1" placeholder="Wachtwoord" autocomplete="new-password" style="max-width:220px"><input type="password" id="ww2" placeholder="Nog een keer" autocomplete="new-password" style="max-width:220px"><button id="maakEnc">Exporteer leden met wachtwoord</button></div>
+    <div class="row" style="margin-top:8px"><label class="row" style="gap:6px">Of laad een leden.enc-bestand <input type="file" id="bestandEnc" accept=".enc"></label></div>
+  </details>
+  <p id="msgEnc" class="mute"></p>
 </main>
 
 <main class="band panel" id="t-boten" hidden>
   <h2>Boten</h2>
-  <p class="mute">Met ⠿ (slepen) of de pijltjes zet je de boten in de volgorde waarin ze op de indeling staan. Type is vrij te kiezen (bijv. C4+, C4x, 4+, 2-, 2x) en wordt gebruikt voor voorkeuren. Skiffs hoef je niet in te voeren, roeiers kiezen zelf. Bij boegstuur of voetstuur moet er iemand in zitten die dat kan. Onder <b>Voorwaarden</b> per boot: benodigde stuurbevoegdheid (één persoon aan boord), benodigde roeibevoegdheid, maximaal aantal roeiers zonder die roeibevoegdheid, bij tweetjes de skiffbevoegdheid (voor iedereen of minstens één roeier) in plaats van stuurbevoegdheid, diepe instap en of de boot met 1 gat mag varen (allebei alleen bij C en D). Materiaal D (wherry) wordt alleen gebruikt als het niet anders kan.</p>
+  <p class="mute">Met ⠿ (slepen) of de pijltjes zet je de boten in de volgorde waarin ze op de indeling staan. Type is vrij te kiezen (bijv. C4+, C4x, 4+, 2-, 2x) en wordt gebruikt voor voorkeuren. Skiffs hoef je niet in te voeren, roeiers kiezen zelf. Bij boegstuur of voetstuur moet er iemand in zitten die dat kan. Onder <b>Voorwaarden</b> per boot: benodigde stuurbevoegdheid (één persoon aan boord), benodigde roeibevoegdheid, maximaal aantal roeiers zonder die roeibevoegdheid, bij tweetjes de skiffbevoegdheid (voor iedereen of minstens één roeier) in plaats van stuurbevoegdheid, diepe instap en of de boot met 1 gat mag varen (allebei alleen bij C en D). Materiaal D (wherry) en boten met <b>reserve</b> worden alleen gebruikt als het niet anders kan, tenzij je ze bij de indeling als voorkeur aanvinkt.</p>
   <p class="mute"><b>Wat vul je in bij Roeiers?</b> Met een vaste stuur (<b>sturen</b>) of <b>geen</b> stuur: het aantal roeiers; de stuur komt er vanzelf bij (C4+ = 4). Bij <b>boegstuur</b>, <b>voetstuur</b> en <b>voetstuur of sturen</b>: het totale aantal mensen in de boot, want een van hen stuurt (bijv. 4 = 4 roeiers met voetstuur, of 3 roeiers + stuur). <b>Gat mag</b>: de boot mag met 1 lege roeiplek varen, wordt alleen als het echt niet anders kan zo ingedeeld.</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Volgorde</th><th>Naam</th><th>Type</th><th>Materiaal</th><th>Roeiers</th><th>Sturen</th><th>Voorwaarden</th><th></th></tr></thead>
@@ -255,6 +264,7 @@ const STANDAARD_GEWICHTEN = {
   gat: 300,         // boot vaart met 1 gat
   moet: 500,        // voorkeur met 'moet' niet gehaald (liever dan niet ingedeeld)
   wherry: 100,      // wherry (D-materiaal) gebruikt
+  reserve: 100,     // reserveboot (C/D) gebruikt, terwijl die geen voorkeur is
   zwaarStuur: 200,  // moeilijke omstandigheden: boot zonder ervaren stuur
   zwaarOnbev: 50,   // moeilijke omstandigheden: per roeier zonder de juiste roeibevoegdheid
   zwaarGladC: 250,  // moeilijke omstandigheden: ervaren glad in C (gaat voor ervaren stuur)
@@ -320,7 +330,7 @@ function maakModel(echteBoten, mensen, opts) {
   // alle boten in dezelfde vorm
   const boats = echteBoten.concat(skiffs).map(b => ({
     id: b.id, naam: b.naam, type: b.type || '', mat: b.mat, plaatsen: b.plaatsen,
-    sturen: b.sturen, gebruik: b.gebruik || 'normaal', gat: !!b.gat && b.mat !== 'glad', skiff: !!b.skiff,
+    sturen: b.sturen, gebruik: b.gebruik || 'normaal', reserve: !!b.reserve && b.mat !== 'glad', gat: !!b.gat && b.mat !== 'glad', skiff: !!b.skiff,
     stuurNodig: stuurNodigVan(b), roeiNodig: b.skiff ? 0 : roeiNodig(b),
     skiffMin: stuurNodigVan(b) === 0 && !b.skiff ? (b.skiffMin | 0) : 0, skiffWie: b.skiffWie === 'alle' ? 'alle' : 'een',
     maxOnbev: b.maxOnbev === undefined ? (b.plaatsen <= 3 ? 1 : 2) : b.maxOnbev,
@@ -667,6 +677,8 @@ function maakModel(echteBoten, mensen, opts) {
       // wherry alleen als het niet anders kan
       // (een wherry die voorkeursboot is, kost niets)
       if (bt.mat === 'D' && bt.gebruik !== 'voorkeur') add(g.wherry, 'wherry', () => 'Wherry ' + bt.naam + ' is gebruikt');
+      // reserveboot alleen als het nodig is (als voorkeur aangevinkt: geen strafpunten)
+      if (bt.reserve && bt.gebruik !== 'voorkeur') add(g.reserve, 'wherry', () => 'Reserveboot ' + bt.naam + ' is gebruikt');
       // wie glad oefent, liefst met ervaren roeiers om zich heen
       if (oefenGlad[b] > 0 && onerv[b] > oefenGlad[b]) {
         const anderen = onerv[b] - oefenGlad[b];
@@ -1082,6 +1094,7 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
       if (bt.mat === 'glad') gladPlek += c;
       if (bt.diep && bt.mat !== 'glad') diepPlek += c;
       if (bt.mat === 'D' && bt.gebruik !== 'voorkeur') schatting += g.wherry;
+      if (bt.reserve && bt.mat !== 'glad' && bt.gebruik !== 'voorkeur') schatting += g.reserve;
       if (bt.sturen === 'boeg') boegBoten++;
       if (bt.sturen === 'voet') voetBoten++;
       for (let L = 1; L <= stuurNodig(bt); L++) stuurBoten[L]++;
@@ -1321,7 +1334,8 @@ function controleer(T) {
       skiffMin: getalVeld(b.skiffMin, 0, 2, 0, 'skiffbevoegdheid boot'),
       skiffWie: keuzeVeld(b.skiffWie, ['een', 'alle'], 'een', 'skiffvoorwaarde'),
       maxOnbev: getalVeld(b.maxOnbev, 0, 8, 2, 'maximum onbevoegden'),
-      diep: !!b.diep && b.mat !== 'glad'
+      diep: !!b.diep && b.mat !== 'glad',
+      reserve: !!b.reserve && b.mat !== 'glad'
     };
   });
   // leden
@@ -1430,6 +1444,7 @@ function normaliseer(T) {
       }
     }
     // geen reserveboten meer; voorkeur wordt bij de indeling gekozen
+    if (b.gebruik === 'reserve') b.reserve = b.mat !== 'glad';
     if (!b.gebruik || b.gebruik === 'reserve') b.gebruik = 'normaal';
     // versie 2: voorwaarden per boot
     if (b.stuurNodig === undefined) {
@@ -1541,6 +1556,7 @@ const GEW_LABEL = {
   dag: 'Voorkeur van de dag (ook oefenen) niet gehaald, zonder moet',
   moet: 'Voorkeur met moet niet gehaald',
   wherry: 'Wherry (D) gebruikt',
+  reserve: 'Reserveboot gebruikt (niet als voorkeur aangevinkt)',
   zwaarStuur: 'Moeilijke omstandigheden: boot zonder ervaren stuur',
   zwaarOnbev: 'Moeilijke omstandigheden: per roeier zonder juiste roeibevoegdheid',
   zwaarGladC: 'Moeilijke omstandigheden: ervaren glad blijft glad (extra voor ervaren glad in C-boot)',
@@ -1704,6 +1720,8 @@ function leesAfspreken(tekst) {
   tekst.split(/[\t\n\r]+/).forEach(r => {
     const mt = r.trim().match(/^(.+?) kan (niet )?op (.+?)\s*$/);
     if (!mt) return;
+    // vraagteken of twijfel ('misschien', 'weet nog niet'): telt als afwezig
+    if (/\?|misschien|weet (nog )?niet|wellicht|onder voorbehoud/i.test(r)) return;
     const naam = mt[1].trim();
     const datum = mt[3].trim();
     if (!per[datum]) {
@@ -1935,7 +1953,7 @@ function gelukMelding(gelukt) {
 }
 // boten zijn uitwisselbaar als alles gelijk is (type, materiaal, plaatsen, sturen en voorwaarden)
 function zelfdeBoot(a, b) {
-  const velden = ['type', 'mat', 'plaatsen', 'sturen', 'stuurNodig', 'roeiNodig', 'skiffMin', 'skiffWie', 'maxOnbev', 'diep', 'gat'];
+  const velden = ['type', 'mat', 'plaatsen', 'sturen', 'stuurNodig', 'roeiNodig', 'skiffMin', 'skiffWie', 'maxOnbev', 'diep', 'gat', 'reserve'];
   return velden.every(v => a[v] === b[v]);
 }
 // naam van een gebruikte boot, met de vrije gelijke boten erachter (bijv. 'Botaurus / Zwaan')
@@ -2062,6 +2080,7 @@ function renderUit() {
       if (b.stuurNodig > 0) info += ' ' + b.stuurNodig;
     }
     if (b.gebruik === 'voorkeur') info += ' · voorkeursboot';
+    if (b.reserve && b.gebruik !== 'voorkeur') info += ' · reserve';
     if (b.diep) info += ' · diepe instap';
     // stuurvakje: expliciet (wil sturen / oefent sturen) of zelf afspreken
     let stuurregel = '';
@@ -2753,6 +2772,104 @@ $('#dl').onclick = () => {
   const d = { leden: S.leden, nietSamen: S.nietSamen, groepen: S.groepen, maxBeg: S.maxBeg };
   download('roei-indeling_leden_' + vandaagTekst() + '.txt', JSON.stringify(d, null, 1), $('#msg'));
 };
+// ---------- Leden versleuteld delen (leden.enc) ----------
+// AES-GCM met een sleutel uit het wachtwoord (PBKDF2, bewust traag tegen raden).
+const ENC_ITER = 600000;
+function naarB64(bytes) {
+  let t = '';
+  for (let i = 0; i < bytes.length; i++) t += String.fromCharCode(bytes[i]);
+  return btoa(t);
+}
+function vanB64(tekst) {
+  const t = atob(tekst);
+  const bytes = new Uint8Array(t.length);
+  for (let i = 0; i < t.length; i++) bytes[i] = t.charCodeAt(i);
+  return bytes;
+}
+async function sleutelVan(wachtwoord, zout, iter) {
+  const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(wachtwoord), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: zout, iterations: iter, hash: 'SHA-256' },
+    basis, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function versleutel(tekst, wachtwoord) {
+  const zout = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sleutel = await sleutelVan(wachtwoord, zout, ENC_ITER);
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, sleutel, new TextEncoder().encode(tekst));
+  return JSON.stringify({ v: 1, iter: ENC_ITER, zout: naarB64(zout), iv: naarB64(iv), data: naarB64(new Uint8Array(data)) });
+}
+async function ontsleutel(bestand, wachtwoord) {
+  const d = leesJson(bestand);
+  if (!d || d.v !== 1 || typeof d.data !== 'string') throw new Error('geen geldig leden.enc-bestand');
+  let iter = ENC_ITER;
+  if (Number.isInteger(d.iter) && d.iter >= 100000 && d.iter <= 5000000) iter = d.iter;
+  const sleutel = await sleutelVan(wachtwoord, vanB64(d.zout), iter);
+  let data;
+  try {
+    data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: vanB64(d.iv) }, sleutel, vanB64(d.data));
+  } catch (e) {
+    throw new Error('wachtwoord klopt niet');
+  }
+  return new TextDecoder().decode(data);
+}
+// ontsleutelde tekst laden via de gewone (gecontroleerde) route
+function laadOntsleuteld(tekst) {
+  $('#impTxt').value = tekst;
+  $('#imp').click();
+  $('#impTxt').value = '';
+  $('#msgEnc').textContent = $('#msg').textContent;
+}
+$('#maakEnc').onclick = async () => {
+  const w1 = $('#ww1').value;
+  const w2 = $('#ww2').value;
+  if (w1 !== w2) {
+    $('#msgEnc').textContent = 'De twee wachtwoorden zijn niet gelijk.';
+    return;
+  }
+  if (w1.length < 12) {
+    $('#msgEnc').textContent = 'Kies een langer wachtwoord (minstens 12 tekens, liefst 4 à 5 woorden).';
+    return;
+  }
+  $('#msgEnc').textContent = 'Bezig met versleutelen…';
+  const d = { leden: S.leden, nietSamen: S.nietSamen, groepen: S.groepen, maxBeg: S.maxBeg };
+  const enc = await versleutel(JSON.stringify(d), w1);
+  $('#ww1').value = '';
+  $('#ww2').value = '';
+  await download('leden.enc', enc, $('#msgEnc'));
+};
+async function laadEnc(bestand) {
+  const w = $('#wwLaad').value;
+  if (!w) {
+    $('#msgEnc').textContent = 'Vul eerst het wachtwoord in.';
+    return;
+  }
+  $('#msgEnc').textContent = 'Bezig met ontsleutelen…';
+  try {
+    const tekst = await ontsleutel(bestand, w);
+    $('#wwLaad').value = '';
+    laadOntsleuteld(tekst);
+  } catch (e) {
+    $('#msgEnc').textContent = 'Laden lukte niet: ' + (e && e.message ? e.message : 'onbekende fout') + '.';
+  }
+}
+$('#laadWouw').onclick = async () => {
+  let bestand;
+  try {
+    const r = await fetch('leden.enc', { cache: 'no-cache' });
+    if (!r.ok) throw new Error();
+    bestand = await r.text();
+  } catch (e) {
+    $('#msgEnc').textContent = 'Geen leden.enc gevonden naast deze pagina.';
+    return;
+  }
+  await laadEnc(bestand);
+};
+$('#bestandEnc').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  await laadEnc(await f.text());
+  e.target.value = '';
+};
 // Alleen de boten (en de boot-instellingen)
 $('#dlBoten').onclick = () => {
   const d = { boten: S.boten, skiffAan: S.skiffAan, winter2x: S.winter2x };
@@ -2832,6 +2949,7 @@ function voorwaardenTekst(b) {
   const delen = ['S' + b.roeiNodig];
   if (!ongestuurdTweetje(b)) delen.push('St' + b.stuurNodig);
   if (b.skiffMin > 0 && ongestuurdTweetje(b)) delen.push('Sk' + b.skiffMin);
+  if (b.reserve) delen.push('reserve');
   return delen.join(', ');
 }
 function renderBoten() {
@@ -2853,7 +2971,8 @@ ${ongestuurdTweetje(b) ? `<label>Skiffbevoegdheid <select data-f="skiffMin" data
           voor <select data-f="skiffWie" style="width:auto">${opt('een', 'minstens één roeier', b.skiffWie)}${opt('alle', 'iedereen', b.skiffWie)}</select></label>` : ''}
         <label>Max. zonder goede roeibevoegdheid <input type="number" min="0" max="8" data-f="maxOnbev" data-num value="${b.maxOnbev}" style="width:70px"></label>
 ${b.mat !== 'glad' ? `<label><input type="checkbox" data-f="diep"${b.diep ? ' checked' : ''}> Diepe instap</label>
-        <label><input type="checkbox" data-f="gat"${b.gat ? ' checked' : ''}> Gat mag</label>` : ''}
+        <label><input type="checkbox" data-f="gat"${b.gat ? ' checked' : ''}> Gat mag</label>
+        <label><input type="checkbox" data-f="reserve"${b.reserve ? ' checked' : ''}> Reserve (alleen als het nodig is)</label>` : ''}
       </div></details></td>
       <td><button class="x" data-del aria-label="Verwijder ${esc(b.naam)}">×</button></td>
     </tr>`).join('');
@@ -2883,6 +3002,7 @@ $('#botenBody').addEventListener('change', e => {
   if (t.dataset.f === 'mat' && b.mat === 'glad') {
     b.diep = false;
     b.gat = false;
+    b.reserve = false;
     save();
   }
   if (t.dataset.f === 'sturen' || t.dataset.f === 'mat') renderBoten();
