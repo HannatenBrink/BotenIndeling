@@ -43,7 +43,7 @@ nav button{background:transparent;border:0;border-radius:8px 8px 0 0;color:#fff;
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="band">
-  <h1>Boten indeling <small style="font-size:14px;font-weight:400;color:#fff;opacity:.85">(laatste update 15-12-2026)</small></h1>
+  <h1>Boten indeling <small style="font-size:14px;font-weight:400;color:#fff;opacity:.85">(laatste update 15-12-2026)</small><span style="display:block;font-size:15px;font-weight:400;margin-top:6px"><a href="handleiding.pdf" target="_blank" rel="noopener" style="color:#fff">Handleiding</a> · <a href="mailto:hannatenbrink@gmail.com?subject=Boten%20indeling" style="color:#fff">Contact</a></span></h1>
   <nav role="tablist">
     <button role="tab" data-tab="dag" aria-selected="true">Indeling</button>
     <button role="tab" data-tab="leden" aria-selected="false">Leden</button>
@@ -105,8 +105,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <h2>Wie is er?</h2>
       <div class="row"><button id="alle">Iedereen</button><button id="niemand">Niemand</button></div>
       <details id="afsp" style="margin:10px 0"><summary><b>Aanwezigen uit afspreken.nl</b></summary>
-        <p class="mute" style="font-size:13px;margin:6px 0">Plak de link van het data-overzicht en klik op Lees link. Lukt dat niet: kopieer de hele pagina van afspreken.nl en plak hem in het tekstvak. Kies daarna de datum en klik op Neem over.</p>
-        <div class="row" style="margin-bottom:8px"><input id="afLink" type="url" placeholder="https://www.afspreken.nl/afspraak/..." style="flex:1"><button id="afLees">Lees link</button></div>
+        <p class="mute" style="font-size:13px;margin:6px 0">Kopieer de hele pagina van afspreken.nl en plak hem hieronder. Kies de datum en klik op Neem over.</p>
         <textarea id="afTxt" placeholder="Plak hier de tekst van afspreken.nl"></textarea>
         <div class="row" style="margin-top:8px"><select id="afDatum" style="flex:1"></select><button id="afNeem">Neem over</button></div>
         <p id="afMsg" class="mute" style="font-size:14px"></p>
@@ -114,7 +113,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <div id="pres"></div>
       <div class="row" style="margin-top:8px"><button id="wisVk">Voorkeuren wissen</button></div>
       <h2 style="margin-top:20px">Boten vandaag</h2>
-      <p class="mute" style="font-size:13px;margin:0">Voorkeur: deze boot wordt eerder gevuld dan andere boten van hetzelfde materiaal.</p>
+      <p class="mute" style="font-size:13px;margin:0">Vink <b>voorkeur</b> aan bij boten die je het liefst gebruikt.</p>
       <div class="chips" id="vandaag"></div>
   <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="skiffAan"> Skiffs gebruiken bij indelen</label><small class="mute" style="font-size:12px">(uit: alleen wie skiff als dagvoorkeur heeft; aan: ook wie skiff als lichte voorkeur heeft. Bij moeilijke omstandigheden alleen Sk2, en liever niet)</small></div>
   <div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="checkbox" id="dubbelBeg"> Onervaren sculler 2 mag in dubbeltwee</label><small class="mute" style="font-size:12px">(voorjaar/zomer)</small></div>
@@ -222,8 +221,8 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 
 <main class="band panel" id="t-boten" hidden>
   <h2>Boten</h2>
-  <p class="mute">Met ⠿ (slepen) of de pijltjes zet je de boten in de volgorde waarin ze op de indeling staan. Type is vrij te kiezen (bijv. C4+, C4x, 4+, 2-, 2x) en wordt gebruikt voor voorkeuren. Skiffs hoef je niet in te voeren, roeiers kiezen zelf. Bij boegstuur of voetstuur moet er iemand in zitten die dat kan. Onder <b>Voorwaarden</b> per boot: benodigde stuurbevoegdheid (één persoon aan boord), benodigde roeibevoegdheid, maximaal aantal roeiers zonder die roeibevoegdheid, bij tweetjes de skiffbevoegdheid (voor iedereen of minstens één roeier) in plaats van stuurbevoegdheid, diepe instap en of de boot met 1 gat mag varen (allebei alleen bij C en D). Materiaal D (wherry) en boten met <b>reserve</b> worden alleen gebruikt als het niet anders kan, tenzij je ze bij de indeling als voorkeur aanvinkt.</p>
-  <p class="mute"><b>Wat vul je in bij Roeiers?</b> Met een vaste stuur (<b>sturen</b>) of <b>geen</b> stuur: het aantal roeiers; de stuur komt er vanzelf bij (C4+ = 4). Bij <b>boegstuur</b>, <b>voetstuur</b> en <b>voetstuur of sturen</b>: het totale aantal mensen in de boot, want een van hen stuurt (bijv. 4 = 4 roeiers met voetstuur, of 3 roeiers + stuur). <b>Gat mag</b>: de boot mag met 1 lege roeiplek varen, wordt alleen als het echt niet anders kan zo ingedeeld.</p>
+  <p class="mute">Skiffs hoef je niet in te voeren, roeiers kiezen zelf. Onder <b>Voorwaarden</b> per boot: benodigde stuurbevoegdheid (één persoon aan boord), benodigde roeibevoegdheid, maximaal aantal roeiers zonder die roeibevoegdheid, diepe instap en of de boot met 1 gat mag varen (allebei alleen bij C en D, en alleen als het echt niet anders kan). Bij tweetjes de skiffbevoegdheid (voor iedereen of minstens één roeier) in plaats van stuurbevoegdheid. Boten met <b>reserve</b> worden alleen gebruikt als het niet anders kan, tenzij je ze bij de indeling als voorkeur aanvinkt.</p>
+  <p class="mute"><b>Wat vul je in bij Roeiers?</b> Met een vaste stuur (<b>sturen</b>) of <b>geen</b> stuur: het aantal roeiers; de stuur komt er vanzelf bij (C4+ = 4). Bij <b>boegstuur</b>, <b>voetstuur</b> en <b>voetstuur of sturen</b>: het totale aantal mensen in de boot, want een van hen stuurt (bijv. 4 = 4 roeiers met voetstuur, of 3 roeiers + stuur).</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Volgorde</th><th>Naam</th><th>Type</th><th>Materiaal</th><th>Roeiers</th><th>Sturen</th><th>Voorwaarden</th><th></th></tr></thead>
     <tbody id="botenBody"></tbody>
@@ -264,7 +263,6 @@ const STANDAARD_GEWICHTEN = {
   skiff: 1,         // skiff zonder dat iemand dat wil
   gat: 300,         // boot vaart met 1 gat
   moet: 500,        // voorkeur met 'moet' niet gehaald (liever dan niet ingedeeld)
-  wherry: 100,      // wherry (D-materiaal) gebruikt
   reserve: 100,     // reserveboot (C/D) gebruikt, terwijl die geen voorkeur is
   zwaarStuur: 200,  // moeilijke omstandigheden: boot zonder ervaren stuur
   zwaarOnbev: 50,   // moeilijke omstandigheden: per roeier zonder de juiste roeibevoegdheid
@@ -679,11 +677,8 @@ function maakModel(echteBoten, mensen, opts) {
         if (bt.sturen === 'boeg') tekst += ' die vanaf de boeg kan sturen';
         add(w, 'regel', () => tekst);
       }
-      // wherry alleen als het niet anders kan
-      // (een wherry die voorkeursboot is, kost niets)
-      if (bt.mat === 'D' && bt.gebruik !== 'voorkeur') add(g.wherry, 'wherry', () => 'Wherry ' + bt.naam + ' is gebruikt');
       // reserveboot alleen als het nodig is (als voorkeur aangevinkt: geen strafpunten)
-      if (bt.reserve && bt.gebruik !== 'voorkeur') add(g.reserve, 'wherry', () => 'Reserveboot ' + bt.naam + ' is gebruikt');
+      if (bt.reserve && bt.gebruik !== 'voorkeur') add(g.reserve, 'reserve', () => 'Reserveboot ' + bt.naam + ' is gebruikt');
       // wie glad oefent, liefst met ervaren roeiers om zich heen
       // (niet bij een acht: daar tellen alleen de roeibevoegdheden)
       if (oefenGlad[b] > 0 && onerv[b] > oefenGlad[b] && bt.plaatsen < 8) {
@@ -1013,14 +1008,56 @@ function zoek(m, vast, schaal = 1) {
 // Zoekt eerst normaal. Zit er daarna nog iets groots in (gat, niet ingedeeld, regel gebroken),
 // dan nog een keer grondiger zoeken (meer bootcombinaties, langer) en de beste houden.
 function zoekSlim(boats, people, opts, vastKeyNaarSlot, schaal = 1) {
-  const eerste = zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal);
+  let res = zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal);
   const g = Object.assign({}, STANDAARD_GEWICHTEN, opts.gewichten || {});
-  const kost1 = eerste.m.kosten(eerste.pos, HARD, null);
-  if (kost1 < g.gat) return eerste;
-  const tweede = zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal * 2);
-  const kost2 = tweede.m.kosten(tweede.pos, HARD, null);
-  if (kost2 < kost1) return tweede;
-  return eerste;
+  const kost1 = res.m.kosten(res.pos, HARD, null);
+  if (kost1 >= g.gat) {
+    const tweede = zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal * 2);
+    const kost2 = tweede.m.kosten(tweede.pos, HARD, null);
+    if (kost2 < kost1) res = tweede;
+  }
+  voetstuurWissel(res.m, res.pos, vastKeyNaarSlot);
+  return res;
+}
+
+// Laatste stap: een boot met stuurman ruilen voor een vrije, verder gelijke boot met voetstuur
+// (of 'voetstuur of sturen'), als er in de ploeg iemand met voetstuur zit.
+// Alleen als de score daardoor niet slechter wordt; vastgezette mensen blijven staan.
+function voetstuurWissel(m, pos, vastKeyNaarSlot) {
+  const gebruikt = new Set(pos.filter(s => s >= 0).map(s => m.slots[s].b));
+  m.boats.forEach((b, bi) => {
+    if (b.skiff || b.sturen !== 'stuurman' || !gebruikt.has(bi)) return;
+    const ploeg = [];
+    pos.forEach((s, p) => {
+      if (s >= 0 && m.slots[s].b === bi) ploeg.push(p);
+    });
+    // vastgezette mensen niet verplaatsen
+    if (ploeg.some(p => vastKeyNaarSlot && vastKeyNaarSlot.has && vastKeyNaarSlot.has(p))) return;
+    for (let bj = 0; bj < m.boats.length; bj++) {
+      const nb = m.boats[bj];
+      if (gebruikt.has(bj) || nb.skiff) continue;
+      if (nb.sturen !== 'voet' && nb.sturen !== 'flex') continue;
+      if (nb.mat !== b.mat || nb.type !== b.type) continue;
+      const plekken = m.slots.map((sl, s) => s).filter(s => m.slots[s].b === bj);
+      if (plekken.length < ploeg.length) continue;
+      if (!ploeg.some(p => m.people[p].voetstuur && m.kanSturen(p, nb))) continue;
+      // proberen: iedereen naar de nieuwe boot
+      const oud = ploeg.map(p => pos[p]);
+      const voor = m.kosten(pos, HARD, null);
+      let mag = true;
+      ploeg.forEach((p, i) => {
+        if (!m.el[p][plekken[i]]) mag = false;
+        pos[p] = plekken[i];
+      });
+      if (mag && m.kosten(pos, HARD, null) <= voor) {
+        gebruikt.delete(bi);
+        gebruikt.add(bj);
+        return;
+      }
+      // terugzetten
+      ploeg.forEach((p, i) => { pos[p] = oud[i]; });
+    }
+  });
 }
 function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
   const m = maakModel(boats, people, opts);
@@ -1108,7 +1145,6 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
       if (bt.gat) gaten++;
       if (bt.mat === 'glad') gladPlek += c;
       if (bt.diep && bt.mat !== 'glad') diepPlek += c;
-      if (bt.mat === 'D' && bt.gebruik !== 'voorkeur') schatting += g.wherry;
       if (bt.reserve && bt.mat !== 'glad' && bt.gebruik !== 'voorkeur') schatting += g.reserve;
       if (bt.sturen === 'boeg') boegBoten++;
       if (bt.sturen === 'voet') voetBoten++;
@@ -1606,7 +1642,6 @@ const opt = (v, t, sel) => `<option value="${esc(v)}"${v === sel ? ' selected' :
 const GEW_LABEL = {
   dag: 'Voorkeur van de dag (ook oefenen) niet gehaald, zonder moet',
   moet: 'Voorkeur met moet niet gehaald',
-  wherry: 'Wherry (D) gebruikt',
   reserve: 'Reserveboot gebruikt (niet als voorkeur aangevinkt)',
   zwaarStuur: 'Moeilijke omstandigheden: boot zonder ervaren stuur',
   zwaarOnbev: 'Moeilijke omstandigheden: per roeier zonder juiste roeibevoegdheid',
@@ -1703,7 +1738,7 @@ function renderDag() {
   $('#oefen').innerHTML = opt('', 'Geen', S.oefen || '') +
     S.boten.filter(b => b.mat === 'glad').map(b => opt(b.id, b.naam, S.oefen || '')).join('');
   $('#vandaag').innerHTML = S.boten.map(b =>
-    `<span class="bootchip"><label><input type="checkbox" data-vandaag="${esc(b.id)}"${b.vandaag ? ' checked' : ''}> ${esc(b.naam)}</label><label class="vk" title="Voorkeursboot: wordt eerder gevuld dan andere boten van hetzelfde materiaal"><input type="checkbox" data-vk="${esc(b.id)}"${b.gebruik === 'voorkeur' ? ' checked' : ''}> voorkeur</label></span>`).join('');
+    `<span class="bootchip"><label><input type="checkbox" data-vandaag="${esc(b.id)}"${b.vandaag ? ' checked' : ''}> ${esc(b.naam)}</label><label class="vk" title="Voorkeursboot: wordt liever gebruikt"><input type="checkbox" data-vk="${esc(b.id)}"${b.gebruik === 'voorkeur' ? ' checked' : ''}> voorkeur</label></span>`).join('');
   telling();
   $('#vb').hidden = !S.voorbeeld;
 }
@@ -1835,35 +1870,6 @@ function datumVan(t) {
   return d;
 }
 let afGegevens = null;
-// link van afspreken.nl proberen op te halen (lukt alleen als afspreken.nl dat toestaat)
-$('#afLees').onclick = async () => {
-  const link = $('#afLink').value.trim();
-  // alleen links naar afspreken.nl
-  if (!/^https:\/\/(www\.)?afspreken\.nl\//.test(link)) {
-    $('#afMsg').textContent = 'Dit is geen link naar afspreken.nl.';
-    return;
-  }
-  $('#afMsg').textContent = 'Bezig met ophalen…';
-  let html;
-  try {
-    const r = await fetch(link, { credentials: 'omit' });
-    if (!r.ok) throw new Error();
-    html = await r.text();
-  } catch (e) {
-    $('#afMsg').textContent = 'De link kon niet worden gelezen (afspreken.nl staat dat waarschijnlijk niet toe). Kopieer de pagina en plak hem in het tekstvak.';
-    return;
-  }
-  // de antwoorden staan in de beschrijving van de plaatjes ("X kan op ...") en in de tekst
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const regels = [];
-  doc.querySelectorAll('img[alt], [title]').forEach(el => {
-    const t = el.getAttribute('alt') || el.getAttribute('title') || '';
-    if (/ kan /.test(t)) regels.push(t);
-  });
-  if (!regels.length) regels.push(doc.body ? doc.body.innerText || doc.body.textContent : '');
-  $('#afTxt').value = regels.join('\n');
-  $('#afTxt').dispatchEvent(new Event('input'));
-};
 $('#afTxt').addEventListener('input', () => {
   afGegevens = leesAfspreken($('#afTxt').value);
   const vandaag = new Date();
@@ -2273,8 +2279,8 @@ function renderUit() {
   const log = [];
   m.kosten(pos, m.HARD, log);
   const regels = log.filter(x => x.soort === 'regel').map(x => x.tekst);
-  // alleen de grote dingen: moet, oefenen, gat, glad in C/D, veel onervaren in glad, wherry
-  const groot = ['moet', 'oefen', 'gat', 'cboot', 'mix', 'wherry', 'moeilijk', 'oefenMix', 'acht'];
+  // alleen de grote dingen: moet, oefenen, gat, glad in C/D, veel onervaren in glad, reserveboot
+  const groot = ['moet', 'oefen', 'gat', 'cboot', 'mix', 'reserve', 'moeilijk', 'oefenMix', 'acht'];
   // dubbele meldingen (bijv. weinig ervaring) maar één keer
   const gemist = [];
   log.filter(x => groot.includes(x.soort)).forEach(x => {
@@ -2572,7 +2578,7 @@ $('#kopie').onclick = async () => {
 const SOORT = {
   regel: 'Veiligheid / regels', kant: 'Niet ingedeeld', dag: 'Dagvoorkeur gemist', oefen: 'Oefenen lukt niet',
   cboot: 'Glad in C-boot', cbootOk: 'Glad (C-boot ok) in C-boot', mix: 'Veel onervaren in glad', mixKlein: 'Onervaren in glad (2+ ervaren erbij)',
-  moet: 'Moet niet gehaald', wherry: 'Wherry gebruikt', moeilijk: 'Moeilijke omstandigheden', oefenMix: 'Glad oefenen met onervaren', acht: 'Acht niet gebruikt', pers: 'Persoonlijke voorkeuren',
+  moet: 'Moet niet gehaald', reserve: 'Reserveboot gebruikt', moeilijk: 'Moeilijke omstandigheden', oefenMix: 'Glad oefenen met onervaren', acht: 'Acht niet gebruikt', pers: 'Persoonlijke voorkeuren',
   voorkeursboot: 'Voorkeursboot leeg', flex: 'Flexboot met stuurman', skiff: 'Skiff zonder voorkeur', gat: 'Boot met gat'
 };
 let optimaal = null;
