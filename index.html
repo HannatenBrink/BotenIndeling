@@ -43,7 +43,7 @@ nav button{background:transparent;border:0;border-radius:8px 8px 0 0;color:#fff;
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="band">
-  <h1>Boten indeling <small style="font-size:14px;font-weight:400;color:#fff;opacity:.85">(laatste update 14-12-2026)</small></h1>
+  <h1>Boten indeling <small style="font-size:14px;font-weight:400;color:#fff;opacity:.85">(laatste update 15-12-2026)</small></h1>
   <nav role="tablist">
     <button role="tab" data-tab="dag" aria-selected="true">Indeling</button>
     <button role="tab" data-tab="leden" aria-selected="false">Leden</button>
@@ -105,7 +105,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <h2>Wie is er?</h2>
       <div class="row"><button id="alle">Iedereen</button><button id="niemand">Niemand</button></div>
       <details id="afsp" style="margin:10px 0"><summary><b>Aanwezigen uit afspreken.nl</b></summary>
-        <p class="mute" style="font-size:13px;margin:6px 0">Kopieer de hele pagina van afspreken.nl en plak hem hieronder. Kies de datum en klik op Neem over.</p>
+        <p class="mute" style="font-size:13px;margin:6px 0">Plak de link van het data-overzicht en klik op Lees link. Lukt dat niet: kopieer de hele pagina van afspreken.nl en plak hem in het tekstvak. Kies daarna de datum en klik op Neem over.</p>
+        <div class="row" style="margin-bottom:8px"><input id="afLink" type="url" placeholder="https://www.afspreken.nl/afspraak/..." style="flex:1"><button id="afLees">Lees link</button></div>
         <textarea id="afTxt" placeholder="Plak hier de tekst van afspreken.nl"></textarea>
         <div class="row" style="margin-top:8px"><select id="afDatum" style="flex:1"></select><button id="afNeem">Neem over</button></div>
         <p id="afMsg" class="mute" style="font-size:14px"></p>
@@ -576,7 +577,7 @@ function maakModel(echteBoten, mensen, opts) {
           } else if (q.roeiErv) {
             add(g.cbootErv, 'cboot', () => naam(p) + ' (ervaren glad) zit in ' + waarin + b.naam);
             // bij moeilijke omstandigheden blijven ervaren gladde roeiers glad roeien
-            if (opts.moeilijk) add(g.zwaarGladC, 'moeilijk', () => naam(p) + ' (ervaren glad) zit in ' + waarin + b.naam + ' bij moeilijke omstandigheden');
+            if (opts.moeilijk) add(g.zwaarGladC, 'moeilijkKlein', () => naam(p) + ' (ervaren glad) zit in ' + waarin + b.naam + ' bij moeilijke omstandigheden');
           } else {
             add(g.cbootOnerv, 'cboot', () => naam(p) + ' (glad) zit in ' + waarin + b.naam);
           }
@@ -684,7 +685,8 @@ function maakModel(echteBoten, mensen, opts) {
       // reserveboot alleen als het nodig is (als voorkeur aangevinkt: geen strafpunten)
       if (bt.reserve && bt.gebruik !== 'voorkeur') add(g.reserve, 'wherry', () => 'Reserveboot ' + bt.naam + ' is gebruikt');
       // wie glad oefent, liefst met ervaren roeiers om zich heen
-      if (oefenGlad[b] > 0 && onerv[b] > oefenGlad[b]) {
+      // (niet bij een acht: daar tellen alleen de roeibevoegdheden)
+      if (oefenGlad[b] > 0 && onerv[b] > oefenGlad[b] && bt.plaatsen < 8) {
         const anderen = onerv[b] - oefenGlad[b];
         add(g.oefenOnerv * anderen, 'mix', () => bt.naam + ': weinig ervaring aan boord');
       }
@@ -1062,8 +1064,10 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
   const nAlleenC = people.filter(p => p.roei === 0 || (p.roei === 1 && !isGladDag(p))).length;
   // C-roeiers met sturen 3 kunnen de stuur zijn van een gladde boot die sturen 3 vraagt
   const nAlleenCStuur = people.filter(p => (p.roei === 0 || (p.roei === 1 && !isGladDag(p))) && (p.stuur | 0) >= 3).length;
+  const nRoei1Glad = people.filter(p => p.roei === 1 && isGladDag(p)).length;
   const nGladOk = people.filter(p => p.roei === 2 && p.cOk).length;
   const nGlad = people.filter(p => p.roei === 2).length;
+  const nGlad3 = people.filter(p => p.roei === 2 && (p.stuur | 0) >= 3).length;
   const nDiep = people.filter(p => p.diep).length;
   const nStuur = [0, 1, 2, 3].map(L => people.filter(p => (p.stuur | 0) >= L).length);
   const isErvStuur = p => (p.stuur | 0) >= 3 || ((p.stuur | 0) >= 1 && p.stuurErv);
@@ -1175,7 +1179,15 @@ function zoekSlimEen(boats, people, opts, vastKeyNaarSlot, schaal) {
     }
     schatting += Math.max(0, plaatsen - n) * g.gat;
     // gladde roeiers die niet in gladde boten passen, komen in een C-boot (eerst wie 'C-boot ok' heeft)
-    const teveel = Math.max(0, nGlad - gladPlek);
+    // gladde plaatsen die al door anderen bezet worden: scullers 1 die glad willen,
+    // en een C-roeier als stuur als geen gladde roeier de vereiste stuurbevoegdheid heeft
+    let coxUitC = 0;
+    for (let b = 0; b < boats.length; b++) {
+      if ((mask >> b & 1) && boats[b].mat === 'glad' && boats[b].sturen === 'stuurman' && stuurNodig(boats[b]) >= 3) coxUitC++;
+    }
+    coxUitC = Math.min(Math.max(0, coxUitC - nGlad3), nAlleenCStuur);
+    const gladVoorGlad = gladPlek - nRoei1Glad - coxUitC;
+    const teveel = Math.max(0, nGlad - gladVoorGlad);
     schatting += Math.min(teveel, nGladOk) * g.cbootOk + Math.max(0, teveel - nGladOk) * g.cbootOnerv;
     // plaatsen per type in deze combinatie (voor dagvoorkeuren en 'graag in')
     const plekType = {};
@@ -1823,6 +1835,35 @@ function datumVan(t) {
   return d;
 }
 let afGegevens = null;
+// link van afspreken.nl proberen op te halen (lukt alleen als afspreken.nl dat toestaat)
+$('#afLees').onclick = async () => {
+  const link = $('#afLink').value.trim();
+  // alleen links naar afspreken.nl
+  if (!/^https:\/\/(www\.)?afspreken\.nl\//.test(link)) {
+    $('#afMsg').textContent = 'Dit is geen link naar afspreken.nl.';
+    return;
+  }
+  $('#afMsg').textContent = 'Bezig met ophalen…';
+  let html;
+  try {
+    const r = await fetch(link, { credentials: 'omit' });
+    if (!r.ok) throw new Error();
+    html = await r.text();
+  } catch (e) {
+    $('#afMsg').textContent = 'De link kon niet worden gelezen (afspreken.nl staat dat waarschijnlijk niet toe). Kopieer de pagina en plak hem in het tekstvak.';
+    return;
+  }
+  // de antwoorden staan in de beschrijving van de plaatjes ("X kan op ...") en in de tekst
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const regels = [];
+  doc.querySelectorAll('img[alt], [title]').forEach(el => {
+    const t = el.getAttribute('alt') || el.getAttribute('title') || '';
+    if (/ kan /.test(t)) regels.push(t);
+  });
+  if (!regels.length) regels.push(doc.body ? doc.body.innerText || doc.body.textContent : '');
+  $('#afTxt').value = regels.join('\n');
+  $('#afTxt').dispatchEvent(new Event('input'));
+};
 $('#afTxt').addEventListener('input', () => {
   afGegevens = leesAfspreken($('#afTxt').value);
   const vandaag = new Date();
@@ -2123,6 +2164,7 @@ function renderUit() {
     if (b.diep) info += ' · diepe instap';
     // stuurvakje: expliciet (wil sturen / oefent sturen) of zelf afspreken
     let stuurregel = '';
+    delete stuurKopie[b.id];
     if (bezet.length && (b.sturen === 'stuurman' || b.sturen === 'flex')) {
       const voet = bezet.find(p => m.people[p].voetstuur && m.people[p].stuur >= b.stuurNodig);
       const expliciet = bezet.filter(p => m.people[p].voorkeur === 'stuur' || m.isLerendeStuur(p, b)
@@ -2144,6 +2186,11 @@ function renderUit() {
           }
           return t;
         }).join(', ');
+      }
+      // vastgelegde stuur (wil (half) sturen, oefent sturen) ook bij het kopiëren
+      if (stuurregel) stuurKopie[b.id] = naarTekst(stuurregel);
+      if (stuurregel) {
+        // al ingevuld
       } else if (b.sturen === 'flex' && voet !== undefined) {
         stuurregel = 'Voetstuur: ' + esc(m.people[voet].naam);
       } else {
@@ -2481,6 +2528,13 @@ $('#los').onclick = () => {
   renderUit();
 };
 
+// stuur per boot voor het kopiëren (alleen als die vastligt)
+const stuurKopie = {};
+function naarTekst(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return d.textContent;
+}
 $('#kopie').onclick = async () => {
   const { m, pos } = laatste;
   const regels = [];
@@ -2497,7 +2551,9 @@ $('#kopie').onclick = async () => {
     if (b.skiff) {
       skiffers.push(namen[0]);
     } else {
-      regels.push(`${b.naam} (${b.type}): ${namen.join(', ')}`);
+      let regel = `${b.naam} (${b.type}): ${namen.join(', ')}`;
+      if (stuurKopie[b.id]) regel += ' – ' + stuurKopie[b.id];
+      regels.push(regel);
     }
   });
   if (skiffers.length) regels.push('Skiff: ' + skiffers.join(', '));
